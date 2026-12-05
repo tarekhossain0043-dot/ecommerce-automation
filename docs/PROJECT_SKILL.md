@@ -81,7 +81,7 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Added a server-side dashboard auth guard using `supabase.auth.getUser()`; the dashboard profile now reflects the signed-in email and exposes sign-out.
 - Added responsive auth styling and documented public Supabase environment variables in `.env.example`.
 - CI run #32 passed npm install, ESLint, TypeScript, Next.js production build, API Ruff, and API tests before the workflow was restored to `npm ci`.
-- A follow-up CI run on the restored lockfile workflow is in progress/required for the final auth commit; live sign-in/email flows still require real Supabase project credentials and redirect URL configuration.
+- Final post-change CI run #35 passed with the restored `npm ci` workflow: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47508655025. Live sign-in/email flows still require real Supabase project credentials and redirect URL configuration.
 - Deployment configuration required: set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel; configure Supabase Auth Site URL and allowed redirect URL `https://<your-domain>/auth/callback` (plus localhost for development).
 - Frontend sign-in/session flows are implemented; workspace membership, workspace roles, tenant authorization, and RLS remain separate milestones.
 
