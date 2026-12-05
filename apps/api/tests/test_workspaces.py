@@ -53,7 +53,7 @@ def workspace_client(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
         supabase_url="https://example.supabase.co",
         supabase_anon_key="public-anon-key",
     )
-    monkeypatch.setattr("app.api.workspaces.httpx.AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr("app.core.supabase.httpx.AsyncClient", FakeAsyncClient)
     FakeAsyncClient.expected_headers = {
         "apikey": "public-anon-key",
         "Authorization": "Bearer test-access-token",
