@@ -85,8 +85,19 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Deployment configuration required: set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel; configure Supabase Auth Site URL and allowed redirect URL `https://<your-domain>/auth/callback` (plus localhost for development).
 - Frontend sign-in/session flows are implemented; workspace membership, workspace roles, tenant authorization, and RLS remain separate milestones.
 
+## Milestone 1.6 — Identity and tenancy database migrations (implemented on develop; CI verification pending)
+- Added Alembic configuration and migration environment for PostgreSQL.
+- Added runtime dependencies: SQLAlchemy 2, Alembic, and psycopg 3.
+- Added migration `0001_identity_workspaces` creating `public.users`, `public.workspaces`, and `public.workspace_members`.
+- User profile IDs reference Supabase `auth.users`; a database trigger synchronizes email and profile metadata.
+- Added workspace slug/name constraints, role/status constraints, unique workspace membership, supporting indexes, and updated-at triggers.
+- RLS is enabled immediately on all three tenant identity tables. This migration intentionally creates no permissive policies; access remains denied until policy/function migrations are implemented.
+- Added CI PostgreSQL 16 service, a test-only Supabase Auth schema bootstrap, and an actual `alembic upgrade head` step before API tests.
+- Added database integration tests for schema existence, RLS flags, and the Auth-to-profile trigger.
+- Validation is pending the current GitHub Actions run; do not mark migration successful until the PostgreSQL migration and integration test steps pass.
+
 ## Remaining work
-1. Add PostgreSQL migrations for users, workspaces, and workspace memberships.
+1. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
 2. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
 3. Enforce server-side workspace membership and role authorization for every tenant-owned operation.
 4. Add Row Level Security and cross-workspace isolation tests.
@@ -105,7 +116,7 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Add user/workspace/membership migrations and workspace onboarding.
+1. Implement workspace creation, membership, switching, and roles.
 2. Enforce roles, tenant authorization, RLS, and isolation tests.
 3. Connect dashboard data and workspace controls to authenticated APIs.
 4. Implement AI orchestration and module routes.
