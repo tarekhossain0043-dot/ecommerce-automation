@@ -55,16 +55,21 @@ IMPLEMENTED ON DEVELOP — MILESTONE 1.3: VALIDATION SETUP
   - CI workflow: 977d7a3e43dc057e8222776b1cbbd70dd600af12
 
 VALIDATION STATUS — PASSED ON DEVELOP
-- Initial CI failure was traced to a JSX parse error in the workspace dropdown in apps/web/app/page.tsx.
-- Corrected the dropdown JSX using a multiline map callback.
-- Confirmed GitHub Actions push run #4 on develop passed dependency installation, ESLint, TypeScript check, and Next.js production build.
+- Fixed the workspace dropdown JSX parse error identified by the initial CI run.
+- Generated and committed apps/web/package-lock.json (lockfileVersion 3; 218,790 bytes).
+- CI now installs from the committed lockfile with npm ci --no-audit --no-fund.
+- ESLint: PASSED.
+- TypeScript: PASSED.
+- Next.js production build: PASSED.
+- Verified push run #14: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506899350
+- Verified pull-request run #15: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506902515
+- Workflow uses contents: read; temporary lockfile artifact and auto-commit logic have been removed.
 - Frontend package commands run from apps/web; no root package.json/workspace config was found.
-- No npm lockfile was present at inspection; CI currently uses npm install. Add a lockfile and switch to npm ci as the next discrete task.
+- Dashboard interactions remain demo-only; CI success does not mean production APIs are connected.
 
 REMAINING WORK
-1. Generate and commit package-lock.json; update CI to npm ci.
-2. Authentication, sessions, login, registration, password reset.
-4. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+1. Authentication, sessions, login, registration, password reset.
+2. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
 5. PostgreSQL migrations, workspace-scoped schema, RLS.
 6. Server-side tenant authorization for every tenant-owned request.
 7. Replace demo dashboard values with authenticated API data.
@@ -83,9 +88,8 @@ TENANT SECURITY REQUIREMENTS
 - Keep privileged credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Add lockfile and reliable npm ci workflow.
-2. Implement authentication and workspace onboarding.
-4. Add workspace/membership migrations, roles, RLS, and isolation tests.
+1. Implement authentication and workspace onboarding.
+2. Add workspace/membership migrations, roles, RLS, and isolation tests.
 5. Connect dashboard to authenticated APIs.
 6. Implement product modules and provider integrations.
 7. Open PR from develop to main; do not merge without explicit user instruction.
