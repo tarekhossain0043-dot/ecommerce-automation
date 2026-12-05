@@ -157,22 +157,26 @@ def test_rls_isolates_workspace_reads_and_role_scoped_writes() -> None:
             assert agent_update.rowcount == 0
             assert owner_update.rowcount == 1
 
-        with engine.begin() as connection:
-            set_authenticated_user(connection, str(owner_id))
-            with connection.begin_nested(), pytest.raises(DBAPIError):
-                connection.execute(
-                    text(
-                        """
-                        INSERT INTO public.workspace_members
-                            (workspace_id, user_id, role, status)
-                        VALUES (:workspace_id, :user_id, 'admin', 'active')
-                        """
-                    ),
-                    {
-                        "workspace_id": owner_workspace_id,
-                        "user_id": uuid4(),
-                    },
-                )
+        with engine.connect() as connection:
+            transaction = connection.begin()
+            try:
+                set_authenticated_user(connection, str(owner_id))
+                with pytest.raises(DBAPIError):
+                    connection.execute(
+                        text(
+                            """
+                            INSERT INTO public.workspace_members
+                                (workspace_id, user_id, role, status)
+                            VALUES (:workspace_id, :user_id, 'admin', 'active')
+                            """
+                        ),
+                        {
+                            "workspace_id": owner_workspace_id,
+                            "user_id": uuid4(),
+                        },
+                    )
+            finally:
+                transaction.rollback()
     finally:
         with engine.begin() as connection:
             connection.execute(
