@@ -159,21 +159,20 @@ def test_rls_isolates_workspace_reads_and_role_scoped_writes() -> None:
 
         with engine.begin() as connection:
             set_authenticated_user(connection, str(owner_id))
-            with pytest.raises(DBAPIError):
-                with connection.begin_nested():
-                    connection.execute(
-                        text(
-                            """
-                            INSERT INTO public.workspace_members
-                                (workspace_id, user_id, role, status)
-                            VALUES (:workspace_id, :user_id, 'admin', 'active')
-                            """
-                        ),
-                        {
-                            "workspace_id": owner_workspace_id,
-                            "user_id": uuid4(),
-                        },
-                    )
+            with connection.begin_nested(), pytest.raises(DBAPIError):
+                connection.execute(
+                    text(
+                        """
+                        INSERT INTO public.workspace_members
+                            (workspace_id, user_id, role, status)
+                        VALUES (:workspace_id, :user_id, 'admin', 'active')
+                        """
+                    ),
+                    {
+                        "workspace_id": owner_workspace_id,
+                        "user_id": uuid4(),
+                    },
+                )
     finally:
         with engine.begin() as connection:
             connection.execute(
