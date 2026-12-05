@@ -86,7 +86,7 @@ MILESTONE 1.5 — FRONTEND SUPABASE AUTH LIFECYCLE (IMPLEMENTED ON DEVELOP)
 - Added server-side dashboard auth guard with supabase.auth.getUser(); dashboard profile displays the authenticated email and provides sign-out.
 - Added responsive auth page styling and public Supabase variables to .env.example.
 - CI run #32 passed dependency install, ESLint, TypeScript, Next production build, Ruff, and API tests before workflow returned to npm ci.
-- Final post-change npm ci validation must be confirmed separately; live auth/email tests require real Supabase credentials and configured redirect URLs.
+- Final post-change npm ci validation passed in run #35: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47508655025. Live auth/email tests require real Supabase credentials and configured redirect URLs.
 - Vercel must set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Supabase Auth Site URL and allowed redirect URL https://<your-domain>/auth/callback must be configured (plus localhost during development).
 - Frontend auth is implemented; workspace membership, roles, tenant authorization, and RLS are not part of this milestone.
 
