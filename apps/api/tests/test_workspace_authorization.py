@@ -147,7 +147,7 @@ def test_owner_can_read_workspace_member_directory(
         [{"id": WORKSPACE_ID, "name": "Store", "slug": "store", "role": "owner"}],
     )
 
-    def post_members(
+    async def post_members(
         self: FakeAsyncClient, url: str, json: dict[str, str], headers: dict[str, str]
     ) -> FakeResponse:
         if url.endswith("/get_workspace_access"):
