@@ -78,34 +78,85 @@ MILESTONE 1.4 — SUPABASE API AUTHENTICATION BOUNDARY (IMPLEMENTED ON DEVELOP)
 - CI: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47507224515
 - Backend token verification is implemented; frontend login/refresh/logout, password reset, workspace membership, roles, and tenant-scoped database authorization are not implemented yet.
 
+MILESTONE 1.5 — FRONTEND SUPABASE AUTH LIFECYCLE (IMPLEMENTED ON DEVELOP)
+- Added @supabase/ssr and @supabase/supabase-js and refreshed apps/web/package-lock.json.
+- Added browser/server Supabase client factories using NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.
+- Added Next.js 16 proxy.ts to refresh auth cookies and protect the dashboard. Unauthenticated dashboard visits go to /login; signed-in users visiting /login or /signup go to /.
+- Added email/password sign-in, sign-up, email confirmation callback, forgot-password, reset-password, and sign-out flows.
+- Added server-side dashboard auth guard with supabase.auth.getUser(); dashboard profile displays the authenticated email and provides sign-out.
+- Added responsive auth page styling and public Supabase variables to .env.example.
+- CI run #32 passed dependency install, ESLint, TypeScript, Next production build, Ruff, and API tests before workflow returned to npm ci.
+- Final post-change npm ci validation passed in run #35: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47508655025. Live auth/email tests require real Supabase credentials and configured redirect URLs.
+- Vercel must set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Supabase Auth Site URL and allowed redirect URL https://<your-domain>/auth/callback must be configured (plus localhost during development).
+- Frontend auth is implemented; workspace membership, roles, tenant authorization, and RLS are not part of this milestone.
+
+MILESTONE 1.6 — IDENTITY AND TENANCY DATABASE MIGRATIONS (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added Alembic config and PostgreSQL migration environment.
+- Added SQLAlchemy 2, Alembic, and psycopg 3 dependencies.
+- Migration 0001_identity_workspaces creates public.users, public.workspaces, and public.workspace_members.
+- public.users.id references Supabase auth.users.id; an Auth trigger syncs email and user profile metadata.
+- Added workspace name/slug constraints, role/status constraints, unique (workspace_id,user_id) membership, indexes, and updated_at triggers.
+- RLS is enabled on users, workspaces, and workspace_members immediately. No permissive policies are included yet.
+- CI now starts PostgreSQL 16, bootstraps test-only Supabase auth.users/auth.uid primitives, and runs alembic upgrade head.
+- Added integration tests for schema tables, RLS-enabled flags, and Auth profile synchronization.
+- Verified run #63: PostgreSQL 16 bootstrap, alembic upgrade head, Ruff, 8 pytest tests, web lint, TypeScript, and production build all passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509306618.
+- Local migration command: from apps/api run alembic upgrade head with DATABASE_URL set to a Supabase-compatible PostgreSQL database.
+
+MILESTONE 1.7 — WORKSPACE ONBOARDING AND MEMBERSHIP SELECTION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0002_workspace_onboarding with create_workspace and list_my_workspaces PostgreSQL RPC functions.
+- Both RPC functions are SECURITY DEFINER, scope data through auth.uid(), and are executable only by the authenticated role.
+- Workspace creation atomically creates the workspace and gives its creator an active owner membership.
+- Added authenticated FastAPI GET /api/v1/workspaces and POST /api/v1/workspaces endpoints. Supabase Auth validates the incoming token and the same JWT is forwarded to PostgREST; no service-role key is used.
+- Added API tests for listing, creation, slug normalization/validation, and duplicate-slug conflicts.
+- Added protected /onboarding UI for creating a workspace or selecting an existing membership.
+- Dashboard loads the signed-in user's workspace list, redirects users with no workspace to onboarding, and switches between actual memberships using a same-site cookie.
+- Verified run #83: PostgreSQL migration, Ruff, 13 pytest tests, ESLint, TypeScript, and Next production build all passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509862086.
+- The workspace cookie is only a selection hint. Protected APIs must independently verify the active workspace membership and role.
+
+MILESTONE 1.8 — SERVER-SIDE WORKSPACE AUTHORIZATION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0003_workspace_authorization with SECURITY DEFINER functions is_workspace_member, has_workspace_role, get_workspace_access, and list_workspace_members. All derive identity from auth.uid().
+- Added reusable FastAPI get_workspace_context dependency. It requires X-Workspace-ID, validates the bearer token, and confirms active membership via get_workspace_access using the same user JWT.
+- Added require_workspace_roles dependency for owner/admin/agent/analyst checks.
+- Added GET /api/v1/workspaces/current and GET /api/v1/workspaces/current/members; member directory is owner/admin-only.
+- Added X-Workspace-ID to CORS allowed headers and centralized Supabase RPC transport.
+- Added PostgreSQL integration coverage for workspace access/member-list RPCs and API tests for missing/invalid workspace ID, non-member denial, agent access, and owner-only member directory.
+- Verified run #100: PostgreSQL migrations, Ruff, 19 pytest tests, ESLint, TypeScript, and production build passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510392320.
+- Explicit RLS policies and cross-workspace read/write isolation tests remain the next milestone.
+
+MILESTONE 1.9 — TENANT RLS AND CROSS-WORKSPACE ISOLATION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0004_workspace_rls with least-privilege table grants and explicit RLS policies for public.users, public.workspaces, and public.workspace_members.
+- All three tables use ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY.
+- Users can read/update only their own profile; updateable columns are full_name and avatar_url.
+- Workspace reads require active membership. Workspace updates require owner/admin and are restricted to name, timezone, and locale.
+- Workspace membership rows are visible only to the member or workspace owner/admin. Direct membership insert/update/delete privileges are not granted.
+- Anonymous/public table access is revoked. Workspace creation is only through the authenticated create_workspace RPC; no direct insert/delete grants.
+- Added PostgreSQL 16 integration tests for cross-workspace read/write isolation, owner vs agent permissions, self-profile access, member visibility, and denial of direct membership writes.
+- Verified run #106: Alembic migrations, Ruff, 20 pytest tests, ESLint, TypeScript, and Next production build passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510797083.
+- RLS policies currently cover the identity/tenancy tables. Every future tenant-owned table must get an explicit RLS policy and cross-tenant integration test before API exposure.
+
 REMAINING WORK
-1. Frontend Supabase Auth: sign-in, sign-up, sign-out, refresh, password reset, protected routes.
-2. PostgreSQL migrations for users, workspaces, and workspace memberships.
-3. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
-4. Server-side workspace membership and role authorization for every tenant-owned request.
-5. RLS and cross-workspace isolation tests.
-6. Replace demo dashboard values with authenticated API data.
-7. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
-8. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-9. WhatsApp, Messenger, Instagram, Website Chat integrations.
-10. Inbound and outbound voice integrations.
-11. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+1. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
+2. Production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+3. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+4. WhatsApp, Messenger, Instagram, Website Chat integrations.
+5. Inbound and outbound voice integrations.
+6. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
 - Every tenant-owned row must include workspace_id.
-- Validate membership and permissions server-side on every request.
-- Never trust a client-supplied workspace_id without authorization.
-- Use RLS as defense in depth.
-- Test cross-workspace read/write denial.
-- Keep privileged credentials server-side.
+- Every tenant-owned table must enable and force RLS with explicit least-privilege policies.
+- Never trust a browser-supplied workspace ID or cookie without server-side membership verification.
+- Enforce role permissions server-side for every write and sensitive read.
+- Test cross-workspace read/write denial for every tenant table.
+- Keep service-role and provider credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Implement frontend Supabase Auth session lifecycle and protected routes.
-2. Add user/workspace/membership migrations, roles, and RLS.
-3. Add tenant-isolation and permission tests.
-4. Connect dashboard to authenticated APIs.
-5. Implement product modules and provider integrations.
-6. Open PR from develop to main; do not merge without explicit user instruction.
+1. Replace dashboard demo metrics/conversations with authenticated workspace-scoped APIs.
+2. Build production Inbox, AI Agents, Voice, Orders, Analytics, Settings modules.
+3. Implement AI orchestration, verified knowledge, guardrails, and human handoff.
+4. Integrate messaging and inbound/outbound voice.
+5. Implement billing, usage metering, monitoring, security hardening, and end-to-end tests.
+6. Open PR from develop to main after all agreed tasks pass validation.
 
 PROJECT SKILL FILES
 - docs/PROJECT_SKILL.md
