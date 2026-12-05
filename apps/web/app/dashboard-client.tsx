@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
 type Channel = "WhatsApp" | "Messenger" | "Instagram" | "Website chat";
+type WorkspaceOption = { id: string; name: string; slug: string; role: "owner" | "admin" | "agent" | "analyst" };
 type Conversation = { initials: string; name: string; channel: Channel; message: string; time: string; status: string; tone: string; color: string };
 
 const seedConversations: Conversation[] = [
@@ -56,7 +57,7 @@ function MetricCard({ title, value, change, detail, icon, color, index }: { titl
   </article>;
 }
 
-export default function DashboardClient({ userEmail }: { userEmail: string }) {
+export default function DashboardClient({ userEmail, workspaces, activeWorkspaceId: initialWorkspaceId }: { userEmail: string; workspaces: WorkspaceOption[]; activeWorkspaceId: string }) {
   const [period, setPeriod] = useState<Period>("30 days");
   const [query, setQuery] = useState("");
   const [channelFilter, setChannelFilter] = useState<"All" | Channel>("All");
@@ -66,7 +67,9 @@ export default function DashboardClient({ userEmail }: { userEmail: string }) {
   const [connectOpen, setConnectOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<Channel>("WhatsApp");
   const [toast, setToast] = useState("");
-  const [workspace, setWorkspace] = useState("Northstar Store");
+  const [activeWorkspaceId, setActiveWorkspaceId] = useState(initialWorkspaceId);
+  const activeWorkspace = workspaces.find((item) => item.id === activeWorkspaceId) ?? workspaces[0];
+  const workspace = activeWorkspace?.name ?? "Workspace";
 
   const filteredConversations = useMemo(() => seedConversations.filter((item) => {
     const matchesQuery = `${item.name} ${item.message} ${item.channel} ${item.status}`.toLowerCase().includes(query.toLowerCase());
@@ -106,29 +109,31 @@ export default function DashboardClient({ userEmail }: { userEmail: string }) {
         <a className="brand" href="#overview" onClick={() => navigate("Overview", "overview")}><span className="brand-mark">c</span><span>commerce<span className="brand-light">pilot</span></span></a>
         <div className="workspace-menu-wrap">
           <button className={`workspace-switch ${workspaceOpen ? "is-open" : ""}`} onClick={() => setWorkspaceOpen(!workspaceOpen)} aria-expanded={workspaceOpen}>
-            <span className="workspace-avatar">{workspace.slice(0,1)}</span><span className="workspace-copy"><strong>{workspace}</strong><small>Free workspace</small></span><span className="workspace-caret">⌄</span>
+            <span className="workspace-avatar">{workspace.slice(0,1)}</span><span className="workspace-copy"><strong>{workspace}</strong><small>{activeWorkspace?.role ?? "member"}</small></span><span className="workspace-caret">⌄</span>
           </button>
           {workspaceOpen && (
             <div className="workspace-dropdown">
               <span className="dropdown-label">YOUR WORKSPACES</span>
-              {["Northstar Store", "Demo Boutique"].map((workspaceName) => (
+              {workspaces.map((workspaceItem) => (
                 <button
-                  key={workspaceName}
+                  key={workspaceItem.id}
                   className="workspace-option"
                   onClick={() => {
-                    setWorkspace(workspaceName);
+                    setActiveWorkspaceId(workspaceItem.id);
+                    const secure = window.location.protocol === "https:" ? "; Secure" : "";
+                    document.cookie = `commercepilot_workspace_id=${encodeURIComponent(workspaceItem.id)}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
                     setWorkspaceOpen(false);
-                    notify(`Switched to ${workspaceName} demo workspace`);
+                    notify(`Switched to ${workspaceItem.name}`);
                   }}
                 >
-                  <span className="workspace-avatar small">{workspaceName.slice(0, 1)}</span>
-                  <span>{workspaceName}</span>
-                  {workspace === workspaceName ? <Icon name="check" size={15} /> : null}
+                  <span className="workspace-avatar small">{workspaceItem.name.slice(0, 1)}</span>
+                  <span>{workspaceItem.name}</span>
+                  {activeWorkspaceId === workspaceItem.id ? <Icon name="check" size={15} /> : null}
                 </button>
               ))}
               <button
                 className="workspace-add"
-                onClick={() => notify("Workspace creation will be available with authentication setup.")}
+                onClick={() => window.location.assign("/onboarding")}
               >
                 <Icon name="plus" size={14} /> Create workspace
               </button>
