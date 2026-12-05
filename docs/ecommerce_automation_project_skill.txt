@@ -90,6 +90,29 @@ MILESTONE 1.5 — FRONTEND SUPABASE AUTH LIFECYCLE (IMPLEMENTED ON DEVELOP)
 - Vercel must set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Supabase Auth Site URL and allowed redirect URL https://<your-domain>/auth/callback must be configured (plus localhost during development).
 - Frontend auth is implemented; workspace membership, roles, tenant authorization, and RLS are not part of this milestone.
 
+MILESTONE 1.6 — IDENTITY AND TENANCY DATABASE MIGRATIONS (IMPLEMENTED ON DEVELOP; CI VERIFICATION PENDING)
+- Added Alembic config and PostgreSQL migration environment.
+- Added SQLAlchemy 2, Alembic, and psycopg 3 dependencies.
+- Migration 0001_identity_workspaces creates public.users, public.workspaces, and public.workspace_members.
+- public.users.id references Supabase auth.users.id; an Auth trigger syncs email and user profile metadata.
+- Added workspace name/slug constraints, role/status constraints, unique (workspace_id,user_id) membership, indexes, and updated_at triggers.
+- RLS is enabled on users, workspaces, and workspace_members immediately. No permissive policies are included yet.
+- CI now starts PostgreSQL 16, bootstraps test-only Supabase auth.users/auth.uid primitives, and runs alembic upgrade head.
+- Added integration tests for schema tables, RLS-enabled flags, and Auth profile synchronization.
+- Current GitHub Actions run must pass migration and DB integration test steps before this milestone is marked validated.
+- Local migration command: from apps/api run alembic upgrade head with DATABASE_URL set to a Supabase-compatible PostgreSQL database.
+
+REMAINING WORK
+1. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+2. Server-side workspace membership and role authorization for every tenant-owned operation.
+3. RLS policies and cross-workspace isolation tests.
+4. Replace demo dashboard values with authenticated API data.
+5. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings routes/pages.
+6. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+7. WhatsApp, Messenger, Instagram, Website Chat integrations.
+8. Inbound and outbound voice integrations.
+9. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+
 REMAINING WORK
 1. PostgreSQL migrations for users, workspaces, workspace memberships.
 2. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
@@ -124,7 +147,7 @@ TENANT SECURITY REQUIREMENTS
 - Keep privileged credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Add user/workspace/membership migrations and workspace onboarding.
+1. Implement workspace creation, membership, switching, and roles.
 2. Enforce roles, tenant authorization, RLS, and isolation tests.
 3. Connect dashboard to authenticated APIs.
 4. Implement AI orchestration and product modules.
