@@ -60,7 +60,7 @@ IMPORTANT: INTERACTIONS ARE FRONTEND DEMO ONLY
 All metrics, conversations, notifications, workspace names, agent status and chart values are sample/demo data. No backend API, authentication, database persistence, real workspace management, messaging provider authorization, or live analytics is connected. Channel selection in the modal does not connect an external account.
 
 MILESTONE 1.2 COMMITS ON DEVELOP
-- apps/web/app/page.tsx: ed54eaced4ebaa7902ce4fbb76359fae6e8854fc
+- apps/web/app/page.tsx: b931ae763ded3ed3a7cfdd134514bb36fa5aa2d2
 - apps/web/app/globals.css: 97f54b8fc18e739d119fe7b6cec4e98d8add82ef
 
 VALIDATION STATUS
