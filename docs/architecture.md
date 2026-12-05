@@ -51,3 +51,11 @@ Both inbound and outbound calls are in scope. Keep provider-specific code behind
 - FastAPI, worker, and Redis: Render or equivalent container hosting.
 - PostgreSQL with pgvector: managed PostgreSQL/Supabase.
 - Secrets: hosting provider secret manager; never committed to Git.
+
+## Frontend authentication session
+- Browser and server clients use Supabase SSR with the public anon key only.
+- Next.js `proxy.ts` refreshes auth cookies and redirects unauthenticated dashboard requests to sign-in.
+- Email/password sign-up and sign-in, email confirmation callback, password recovery/update, and sign-out are implemented in the web app.
+- The dashboard performs a server-side `auth.getUser()` check before rendering.
+- Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the web deployment, and allow the callback URL in Supabase Auth settings.
+- This establishes identity only. Workspace membership, active workspace selection, roles, tenant-scoped API access, and RLS are enforced in later milestones.
