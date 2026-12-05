@@ -4,6 +4,7 @@ import httpx
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
+from typing import Annotated
 
 from app.core.config import Settings, get_settings
 
@@ -16,8 +17,8 @@ class AuthenticatedUser(BaseModel):
 
 
 async def get_current_user(
-    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    settings: Settings = Depends(get_settings),
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer_scheme)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> AuthenticatedUser:
     """Validate a Supabase access token with the Supabase Auth user endpoint.
 
