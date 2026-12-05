@@ -1,0 +1,42 @@
+# Initial Data Model
+
+This is the logical schema plan. Concrete migrations and policies will be added in the database milestone.
+
+## Identity and tenancy
+- `users`: platform identity, mapped to the authentication provider subject.
+- `workspaces`: one business tenant; name, slug, status, timezone, locale, and plan.
+- `workspace_members`: workspace/user membership and role (owner, admin, agent, analyst).
+- `subscriptions`: plan, billing identifiers, status, renewal dates, and limits.
+
+## Business data
+- `business_profiles`: workspace brand, contact, address, hours, policies, and settings.
+- `products`: SKU, title, description, price, currency, status, and metadata.
+- `inventory_items`: product/location quantities and reservation state.
+- `knowledge_documents`: source, content, indexing state, and metadata.
+- `knowledge_chunks`: chunk text, embedding, source reference, and workspace scope.
+
+## Customer operations
+- `channels`: provider, external account identifiers, encrypted credential reference, status, workspace.
+- `customers`: workspace-scoped customer profile and normalized contact details.
+- `conversations`: channel, customer, assignment, status, and timestamps.
+- `messages`: direction, provider message ID, content, delivery state, and timestamps.
+- `leads`: customer intent, requested product/service, status, and follow-up metadata.
+- `orders`: customer, items, totals, payment/delivery state, and idempotency key.
+- `order_items`: immutable product/price snapshots and quantities.
+
+## Voice and platform operations
+- `calls`: direction, provider call ID, lifecycle state, duration, and recording metadata.
+- `call_transcripts`: timestamped utterances and speaker labels.
+- `usage_events`: metered AI tokens, messages, call seconds, and billable event references.
+- `audit_logs`: actor, workspace, action, resource, and structured metadata.
+
+## Required invariants
+- Every tenant-owned table has a non-null `workspace_id`.
+- Composite foreign keys prevent cross-workspace references.
+- Index tenant-owned tables by workspace ID for tenant-scoped access.
+- Use PostgreSQL RLS; policies derive workspace membership from trusted identity context.
+- Store money as integer minor units plus ISO currency code, never floating point.
+- Store timestamps in UTC; retain workspace timezone for display and business-hour calculations.
+- Snapshot order item price/title so catalog changes do not rewrite historical orders.
+- Keep provider tokens encrypted or in a secrets manager, never plaintext in logs.
+- Use idempotency keys for webhook processing and order creation.
