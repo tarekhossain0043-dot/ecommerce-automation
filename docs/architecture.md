@@ -83,3 +83,11 @@ Both inbound and outbound calls are in scope. Keep provider-specific code behind
 - Role checks use `require_workspace_roles` in FastAPI and matching database RPC checks for sensitive operations.
 - Workspace member directory access is limited to owner/admin at both API and SQL layers.
 - Migration 0003 supplies membership/role helper functions; the next migration adds explicit RLS policies and table grants.
+
+## Tenant data access and RLS
+- The identity/tenancy tables `users`, `workspaces`, and `workspace_members` have RLS enabled and forced.
+- User profile access is self-only; workspace reads require active membership; workspace updates require owner/admin; membership reads are self or owner/admin only.
+- Broad PUBLIC/anon privileges and direct membership writes are revoked. Workspace creation is performed through a narrowly scoped authenticated RPC.
+- The browser workspace cookie and `X-Workspace-ID` header are selectors only. API authorization and RLS derive identity from the verified Supabase JWT via `auth.uid()`.
+- Cross-workspace read/write isolation is covered by PostgreSQL integration tests.
+- Before exposing any new tenant-owned table through an API, add its workspace_id, enable and force RLS, define least-privilege policies, and add cross-tenant integration tests.
