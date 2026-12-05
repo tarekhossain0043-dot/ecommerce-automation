@@ -78,6 +78,30 @@ MILESTONE 1.4 — SUPABASE API AUTHENTICATION BOUNDARY (IMPLEMENTED ON DEVELOP)
 - CI: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47507224515
 - Backend token verification is implemented; frontend login/refresh/logout, password reset, workspace membership, roles, and tenant-scoped database authorization are not implemented yet.
 
+MILESTONE 1.5 — FRONTEND SUPABASE AUTH LIFECYCLE (IMPLEMENTED ON DEVELOP)
+- Added @supabase/ssr and @supabase/supabase-js and refreshed apps/web/package-lock.json.
+- Added browser/server Supabase client factories using NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.
+- Added Next.js 16 proxy.ts to refresh auth cookies and protect the dashboard. Unauthenticated dashboard visits go to /login; signed-in users visiting /login or /signup go to /.
+- Added email/password sign-in, sign-up, email confirmation callback, forgot-password, reset-password, and sign-out flows.
+- Added server-side dashboard auth guard with supabase.auth.getUser(); dashboard profile displays the authenticated email and provides sign-out.
+- Added responsive auth page styling and public Supabase variables to .env.example.
+- CI run #32 passed dependency install, ESLint, TypeScript, Next production build, Ruff, and API tests before workflow returned to npm ci.
+- Final post-change npm ci validation must be confirmed separately; live auth/email tests require real Supabase credentials and configured redirect URLs.
+- Vercel must set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY. Supabase Auth Site URL and allowed redirect URL https://<your-domain>/auth/callback must be configured (plus localhost during development).
+- Frontend auth is implemented; workspace membership, roles, tenant authorization, and RLS are not part of this milestone.
+
+REMAINING WORK
+1. PostgreSQL migrations for users, workspaces, workspace memberships.
+2. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+3. Server-side workspace membership and role authorization for every tenant-owned operation.
+4. RLS and cross-workspace isolation tests.
+5. Replace demo dashboard values with authenticated API data.
+6. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings routes/pages.
+7. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+8. WhatsApp, Messenger, Instagram, Website Chat integrations.
+9. Inbound and outbound voice integrations.
+10. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+
 REMAINING WORK
 1. Frontend Supabase Auth: sign-in, sign-up, sign-out, refresh, password reset, protected routes.
 2. PostgreSQL migrations for users, workspaces, and workspace memberships.
@@ -100,12 +124,12 @@ TENANT SECURITY REQUIREMENTS
 - Keep privileged credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Implement frontend Supabase Auth session lifecycle and protected routes.
-2. Add user/workspace/membership migrations, roles, and RLS.
-3. Add tenant-isolation and permission tests.
-4. Connect dashboard to authenticated APIs.
-5. Implement product modules and provider integrations.
-6. Open PR from develop to main; do not merge without explicit user instruction.
+1. Add user/workspace/membership migrations and workspace onboarding.
+2. Enforce roles, tenant authorization, RLS, and isolation tests.
+3. Connect dashboard to authenticated APIs.
+4. Implement AI orchestration and product modules.
+5. Integrate messaging and inbound/outbound voice.
+6. Open PR from develop to main after all agreed tasks pass validation.
 
 PROJECT SKILL FILES
 - docs/PROJECT_SKILL.md
