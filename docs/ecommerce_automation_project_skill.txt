@@ -102,55 +102,40 @@ MILESTONE 1.6 — IDENTITY AND TENANCY DATABASE MIGRATIONS (IMPLEMENTED AND CI-V
 - Verified run #63: PostgreSQL 16 bootstrap, alembic upgrade head, Ruff, 8 pytest tests, web lint, TypeScript, and production build all passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509306618.
 - Local migration command: from apps/api run alembic upgrade head with DATABASE_URL set to a Supabase-compatible PostgreSQL database.
 
-REMAINING WORK
-1. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
-2. Server-side workspace membership and role authorization for every tenant-owned operation.
-3. RLS policies and cross-workspace isolation tests.
-4. Replace demo dashboard values with authenticated API data.
-5. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings routes/pages.
-6. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-7. WhatsApp, Messenger, Instagram, Website Chat integrations.
-8. Inbound and outbound voice integrations.
-9. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+MILESTONE 1.7 — WORKSPACE ONBOARDING AND MEMBERSHIP SELECTION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0002_workspace_onboarding with create_workspace and list_my_workspaces PostgreSQL RPC functions.
+- Both RPC functions are SECURITY DEFINER, scope data through auth.uid(), and are executable only by the authenticated role.
+- Workspace creation atomically creates the workspace and gives its creator an active owner membership.
+- Added authenticated FastAPI GET /api/v1/workspaces and POST /api/v1/workspaces endpoints. Supabase Auth validates the incoming token and the same JWT is forwarded to PostgREST; no service-role key is used.
+- Added API tests for listing, creation, slug normalization/validation, and duplicate-slug conflicts.
+- Added protected /onboarding UI for creating a workspace or selecting an existing membership.
+- Dashboard loads the signed-in user's workspace list, redirects users with no workspace to onboarding, and switches between actual memberships using a same-site cookie.
+- Verified run #83: PostgreSQL migration, Ruff, 13 pytest tests, ESLint, TypeScript, and Next production build all passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509862086.
+- The workspace cookie is only a selection hint. Protected APIs must independently verify the active workspace membership and role.
 
 REMAINING WORK
-1. PostgreSQL migrations for users, workspaces, workspace memberships.
-2. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
-3. Server-side workspace membership and role authorization for every tenant-owned operation.
-4. RLS and cross-workspace isolation tests.
-5. Replace demo dashboard values with authenticated API data.
-6. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings routes/pages.
-7. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-8. WhatsApp, Messenger, Instagram, Website Chat integrations.
-9. Inbound and outbound voice integrations.
-10. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
-
-REMAINING WORK
-1. Frontend Supabase Auth: sign-in, sign-up, sign-out, refresh, password reset, protected routes.
-2. PostgreSQL migrations for users, workspaces, and workspace memberships.
-3. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
-4. Server-side workspace membership and role authorization for every tenant-owned request.
-5. RLS and cross-workspace isolation tests.
-6. Replace demo dashboard values with authenticated API data.
-7. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
-8. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-9. WhatsApp, Messenger, Instagram, Website Chat integrations.
-10. Inbound and outbound voice integrations.
-11. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+1. Server-side workspace membership and role authorization for every workspace-scoped API operation.
+2. PostgreSQL RLS policies and cross-workspace read/write isolation tests.
+3. Replace demo dashboard values/conversations with authenticated API data.
+4. Production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+5. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+6. WhatsApp, Messenger, Instagram, Website Chat integrations.
+7. Inbound and outbound voice integrations.
+8. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
 - Every tenant-owned row must include workspace_id.
-- Validate membership and permissions server-side on every request.
-- Never trust a client-supplied workspace_id without authorization.
-- Use RLS as defense in depth.
+- Never trust a workspace ID from the browser without a server-side membership check.
+- Enforce roles server-side for every write and sensitive read.
+- Use PostgreSQL RLS as defense in depth.
 - Test cross-workspace read/write denial.
 - Keep privileged credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Implement workspace creation, membership, switching, and roles.
-2. Enforce roles, tenant authorization, RLS, and isolation tests.
-3. Connect dashboard to authenticated APIs.
-4. Implement AI orchestration and product modules.
+1. Add server-side workspace context and role dependencies to protected API routes.
+2. Add RLS policies, grants, and cross-workspace isolation tests.
+3. Connect dashboard to real workspace-scoped APIs.
+4. Implement AI orchestration and production modules.
 5. Integrate messaging and inbound/outbound voice.
 6. Open PR from develop to main after all agreed tasks pass validation.
 
