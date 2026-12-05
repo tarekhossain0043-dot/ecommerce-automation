@@ -116,6 +116,25 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Verified push run #100 passed PostgreSQL migrations, Ruff, 19 pytest tests, web ESLint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510392320.
 - RLS is enabled but explicit table policies and cross-workspace database isolation tests are the next milestone.
 
+## Milestone 1.9 — Tenant RLS and cross-workspace isolation (implemented and CI-verified on develop)
+- Added migration `0004_workspace_rls` with explicit least-privilege grants and policies for `users`, `workspaces`, and `workspace_members`.
+- All three tables now use both ENABLE and FORCE ROW LEVEL SECURITY.
+- Users can read/update only their own profile; profile updates are limited to `full_name` and `avatar_url`.
+- Workspace reads require active membership. Workspace updates require owner/admin and are limited to `name`, `timezone`, and `locale`.
+- Workspace member rows are readable only by the member themself or an owner/admin of that workspace. Direct membership insert/update/delete privileges are not granted; membership changes must use controlled server-side RPCs.
+- Anonymous/public table access is revoked. No direct workspace insert/delete privileges are granted; workspace creation uses the authenticated RPC.
+- Added real PostgreSQL 16 RLS integration tests for cross-workspace read denial, cross-workspace write denial, owner-vs-agent permissions, self-profile access, member visibility, and direct membership-write denial.
+- Verified push run #106 passed Alembic migrations, Ruff, 20 pytest tests, web ESLint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510797083.
+- RLS coverage currently applies to the identity/tenancy foundation tables. Every future tenant-owned table must receive an explicit RLS policy and integration test before its API is exposed.
+
+## Remaining work
+1. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
+2. Implement production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+3. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+4. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
+5. Integrate inbound and outbound voice.
+6. Implement production order workflows, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+
 ## Remaining work
 1. Add PostgreSQL RLS policies, table grants, and cross-workspace read/write isolation tests.
 2. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
@@ -153,11 +172,11 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Add RLS policies, least-privilege grants, and cross-workspace isolation tests.
-2. Connect dashboard metrics and modules to authenticated workspace-scoped APIs.
-3. Implement AI orchestration and production modules.
+1. Replace dashboard demo KPIs, conversations, and channel analytics with authenticated workspace-scoped APIs.
+2. Build production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+3. Implement AI orchestration with verified knowledge and human handoff.
 4. Integrate messaging and inbound/outbound voice.
-5. Open PR from develop to main after all agreed tasks pass validation.
+5. Add billing, usage metering, monitoring, security hardening, and end-to-end tests.
 
 ## Status discipline
 Always label work as implemented, functional, demo-only, pending, or unverified. A UI interaction backed by local React state is not a production backend integration. These repository documents are project references and do not modify the assistant's underlying model or internal skills.
