@@ -4,10 +4,8 @@ import DashboardClient from "./dashboard-client";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
-  let supabase;
-  try {
-    supabase = await createClient();
-  } catch {
+  const supabase = await createClient().catch(() => null);
+  if (!supabase) {
     redirect("/login?error=supabase_not_configured");
   }
 
