@@ -4,7 +4,6 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.core.auth import get_current_user
 from app.core.config import Settings, get_settings
 from app.main import app
 
