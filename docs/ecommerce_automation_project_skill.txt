@@ -2,169 +2,112 @@ ECOMMERCE AUTOMATION SAAS
 PROJECT SKILL & HANDOFF NOTES
 Last updated: 2026-12-05
 
-PURPOSE
-This document is the reusable project-specific working guide for continuing development of the E-commerce Automation SaaS repository. Use it as the source of truth when resuming work.
-
 REPOSITORY
-GitHub: https://github.com/tarekhossain0043-dot/ecommerce-automation.git
+https://github.com/tarekhossain0043-dot/ecommerce-automation.git
 
 PRODUCT SCOPE
-- Multi-tenant SaaS platform for multiple businesses.
-- Supported communication channels in scope: Messenger, WhatsApp, Website Chat, Instagram.
-- Voice MVP must support BOTH inbound and outbound voice.
-- AI support/sales agent should understand Bengali, Banglish, and English.
-- The agent must use verified business knowledge only.
-- Never invent product prices, business policies, delivery terms, or order statuses.
-- Capture customer leads and orders where supported.
-- Escalate to a human when the customer requests a person, is angry, or the question cannot be answered reliably.
+- Multi-tenant SaaS for multiple businesses.
+- Channels: WhatsApp, Messenger, Instagram, Website Chat.
+- Voice MVP: inbound AND outbound.
+- AI languages: Bengali, Banglish, English.
+- AI must use verified business knowledge only; never invent prices, policies, delivery terms, or order statuses.
+- Capture leads/orders and escalate uncertain or human-requested cases.
 
-WORKFLOW RULES
-- Git workflow: develop branch -> pull request -> main.
-- Implement new work on develop.
-- Do not merge to main unless the user explicitly asks.
-- Before changing files, inspect current branches, commits, and repository contents.
-- Keep commits focused and provide commit SHA, message, and changed-file summary.
-- Never commit real credentials, API keys, tokens, or secrets.
-- Keep .env.example limited to safe placeholder values.
-- Do not claim tests, installs, or production builds passed unless they were actually run.
+GIT WORKFLOW
+- Work on develop, then open a PR to main.
+- Never merge to main without explicit user instruction.
+- Inspect refs/files before edits.
+- Never commit credentials or secrets.
+- Do not claim tests/builds passed unless execution results confirm success.
+- Clearly distinguish local demo interactions from production functionality.
 
-MILESTONE 1 — COMPLETED
-Repository foundation was initialized on develop and merged into main.
+COMPLETED — MILESTONE 1: FOUNDATION (MERGED TO MAIN)
+- FastAPI scaffold, config, root endpoint, health endpoint, pytest scaffold.
+- Next.js App Router frontend scaffold.
+- PostgreSQL + pgvector and Redis Docker Compose foundation.
+- README, .gitignore, .env.example, architecture and database schema docs.
+- PR #1 merged; SHA: 67303cb298fa5160df9cd7d7820b2853287ea7be.
 
-Implemented:
-1. README and .gitignore.
-2. .env.example with placeholder-only configuration.
-3. Docker Compose foundation for PostgreSQL with pgvector and Redis.
-4. FastAPI backend scaffold, including application configuration, root endpoint, /health endpoint, and pytest test scaffold.
-5. Next.js App Router frontend scaffold with TypeScript, ESLint configuration, initial landing/dashboard screen, and initial CSS.
-6. docs/architecture.md.
-7. docs/database-schema.md.
-8. Documentation explicitly records that authentication, tenant enforcement, AI, channel integrations, and order workflows are not yet implemented.
-9. Voice scope documented as inbound and outbound.
+COMPLETED — MILESTONE 1.1: WORKSPACE DASHBOARD UI (MERGED TO MAIN)
+- Responsive dashboard, sidebar, workspace presentation, channel list, topbar.
+- KPI cards, recent conversations, channel performance chart.
+- AI agent status and voice setup panel.
+- Desktop/tablet/mobile styling.
+- PR #2 merged; SHA: 7052d06ebf3dc18782d26b92d7249c299a1b2974.
 
-Milestone 1 implementation details:
-- 21 files changed.
-- 458 additions.
-- 0 deletions.
-- Latest develop commit before PR merge: 95b828629b80ac498081f807182c7b460b719096
-- Commit message: docs: add platform architecture and data model
+IMPLEMENTED ON DEVELOP — MILESTONE 1.2: INTERACTIVE DASHBOARD
+- Client-side React state and memoized sample conversation filtering.
+- Live local search by name, message, channel, status.
+- Channel filters, counts, empty state.
+- 7/30/90-day controls update demo KPI and chart values.
+- Demo workspace dropdown, notification popover, connect-channel modal.
+- Sidebar active state and section scrolling; unavailable modules show explanatory toast.
+- Toast feedback, KPI entrance, chart growth, card hover lift/shadow, nav/avatar motion, modal/popover/toast transitions.
+- Keyboard focus and prefers-reduced-motion support.
+- IMPORTANT: All content and interactions remain demo-only. No real API, authentication, database persistence, workspace management, provider authorization, or live analytics.
 
-PULL REQUEST #1 — MERGED
-Title: Milestone 1: Initialize SaaS monorepo foundation
-URL: https://github.com/tarekhossain0043-dot/ecommerce-automation/pull/1
-Source branch: develop
-Target branch: main
-Merge method: squash
-Merge commit: 67303cb298fa5160df9cd7d7820b2853287ea7be
-Commit title: feat: initialize SaaS monorepo foundation
-Verification at merge time:
-- main head matched the merge commit SHA.
-- PR #1 was closed with merged=true.
-- Merge timestamp: 2026-12-05T09:15:43Z.
+IMPLEMENTED ON DEVELOP — MILESTONE 1.3: VALIDATION SETUP
+- Added npm run typecheck script to apps/web/package.json.
+- Added .github/workflows/web-validation.yml.
+- CI is configured to run npm install, ESLint, TypeScript check, and Next.js production build for relevant pushes and PRs.
+- Latest commits:
+  - package script: faa1f3b3813e2a40973c5a332c4d470151d1acd7
+  - CI workflow: 977d7a3e43dc057e8222776b1cbbd70dd600af12
 
-IMPORTANT VALIDATION LIMITATION
-During Milestone 1, npm/pip dependency installation, automated tests, and production builds were not run. Treat those as unverified until executed in a suitable environment.
+VALIDATION STATUS — PASSED ON DEVELOP
+- Fixed the workspace dropdown JSX parse error identified by the initial CI run.
+- Generated and committed apps/web/package-lock.json (lockfileVersion 3; 218,790 bytes).
+- CI now installs from the committed lockfile with npm ci --no-audit --no-fund.
+- ESLint: PASSED.
+- TypeScript: PASSED.
+- Next.js production build: PASSED.
+- Verified push run #14: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506899350
+- Verified pull-request run #15: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506902515
+- Workflow uses contents: read; temporary lockfile artifact and auto-commit logic have been removed.
+- Frontend package commands run from apps/web; no root package.json/workspace config was found.
+- Dashboard interactions remain demo-only; CI success does not mean production APIs are connected.
 
-NOT YET IMPLEMENTED AFTER MILESTONE 1
-- User authentication and session handling.
-- Multi-tenant workspace creation and switching.
-- Workspace membership and role-based access control.
-- Server-side tenant authorization.
-- PostgreSQL schema migrations and production-ready data model.
-- Row-Level Security (RLS) policies.
-- AI agent orchestration, prompts, knowledge retrieval, and safeguards.
-- Messenger, WhatsApp, Website Chat, and Instagram integrations.
-- Inbound and outbound voice pipelines.
-- Lead and order capture workflows.
-- Human handoff/escalation workflow.
-- Billing, subscription plans, usage metering, and SaaS administration.
-- Production deployment, observability, rate limits, and security hardening.
+MILESTONE 1.4 — SUPABASE API AUTHENTICATION BOUNDARY (IMPLEMENTED ON DEVELOP)
+- Added SUPABASE_URL and SUPABASE_ANON_KEY configuration.
+- Added httpx runtime dependency. Backend validates bearer tokens using Supabase Auth /auth/v1/user with the public anon key; service-role key is not used for end-user authentication.
+- Added get_current_user dependency and protected GET /api/v1/auth/me endpoint.
+- Invalid/expired token -> 401; missing auth config/provider outage -> 503; unexpected upstream response -> 502.
+- Added tests for missing token, valid identity, invalid token, provider outage, and missing auth configuration.
+- Added API Ruff and pytest jobs to GitHub Actions; API path changes trigger PR validation.
+- Push run #27 and PR run #28 passed; API suite: 6 passed; Ruff: all checks passed.
+- CI: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47507224515
+- Backend token verification is implemented; frontend login/refresh/logout, password reset, workspace membership, roles, and tenant-scoped database authorization are not implemented yet.
 
-MILESTONE 1.1 — WORKSPACE DASHBOARD UI IMPLEMENTED ON DEVELOP
-Replaced the temporary Milestone 1 landing page with a responsive SaaS workspace overview.
-
-Implemented UI elements:
-- Sidebar with workspace switcher presentation and navigation.
-- Channel list/status presentation for WhatsApp, Messenger, Instagram, and Website Chat.
-- Top navigation bar, search field presentation, notification control presentation, and owner profile.
-- KPI cards for conversations, AI resolution, qualified leads, and attributed orders.
-- Recent conversations list with channel and status labels.
-- Channel performance chart.
-- AI agent status and knowledge-base summary panel.
-- Voice center setup panel for inbound/outbound calling.
-- Responsive layouts for desktop, tablet, and mobile.
-- Accessible labels and keyboard focus states.
-
-IMPORTANT DASHBOARD LIMITATIONS
-The dashboard currently uses static demo/mock values. Search, notification, workspace switcher, channel connection, and module navigation are not yet connected to backend functionality. Several navigation items are visual placeholders until their actual routes/pages are implemented.
-
-Dashboard UI commits on develop:
-- apps/web/app/page.tsx: b09936709fa9d2dbbe597b2fd6bd58d92f2ccd0b
-- apps/web/app/globals.css: 02c8ba42a60a650bb87b6b970f6c63896806a9a8
-- docs/PROJECT_SKILL.md: a0a8f4870e3bb6189274c0c777b8c88d148b4122
-
-Validation status:
-- No npm install, ESLint run, TypeScript check, or Next.js production build has been executed for this dashboard work.
-- Do not claim the UI has passed build/test until those checks are run.
-
-PR #2 — DASHBOARD UI
-Title: Milestone 1.1: Build responsive workspace dashboard UI
-URL: https://github.com/tarekhossain0043-dot/ecommerce-automation/pull/2
-Source: develop
-Target: main
-At the time this guide was written: OPEN, NOT MERGED. Check GitHub for current status.
-
-UPDATED REMAINING WORK
-1. Run dependency installation, lint, TypeScript checks, and Next.js production build.
-2. Fix any build/type/lint errors found.
-3. Replace demo metrics and conversations with authenticated API data.
-4. Implement actual routes/pages for Inbox, AI Agents, Voice, Orders, Analytics, and Settings.
-5. Connect search, notifications, workspace switcher, channel connection, and action controls.
-6. Implement authentication and session management.
-7. Implement workspace onboarding, membership, switching, and roles: Owner, Admin, Agent, Analyst.
-8. Implement PostgreSQL migrations, workspace-scoped data model, RLS, and server-side tenant authorization.
-9. Implement AI orchestration, verified knowledge retrieval, safety guardrails, lead/order capture, and human handoff.
-10. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
-11. Integrate inbound and outbound voice provider workflows.
-12. Implement production order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
-
-RECOMMENDED NEXT MILESTONE — MULTI-TENANT DATABASE & AUTHENTICATION
-1. Inspect current develop and main branch heads and repository tree.
-2. Define PostgreSQL migrations and core entities: users/profiles, workspaces, workspace_members, roles/permissions, and business settings.
-3. Select and document the authentication provider.
-4. Implement workspace creation and workspace switching.
-5. Implement roles: Owner, Admin, Agent, Analyst.
-6. Enforce workspace membership and authorization on the server for every tenant-owned operation.
-7. Add database RLS policies as defense in depth.
-8. Add tests for cross-workspace access denial and role permissions.
-9. Update architecture and setup documentation.
-10. Commit changes to develop and open a PR. Merge to main only after explicit user approval.
+REMAINING WORK
+1. Frontend Supabase Auth: sign-in, sign-up, sign-out, refresh, password reset, protected routes.
+2. PostgreSQL migrations for users, workspaces, and workspace memberships.
+3. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+4. Server-side workspace membership and role authorization for every tenant-owned request.
+5. RLS and cross-workspace isolation tests.
+6. Replace demo dashboard values with authenticated API data.
+7. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
+8. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+9. WhatsApp, Messenger, Instagram, Website Chat integrations.
+10. Inbound and outbound voice integrations.
+11. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
-- Every tenant-owned record must be associated with workspace_id.
-- Validate workspace membership on the server for every request.
-- Never trust a workspace_id supplied by the browser/client without authorization checks.
-- Apply RLS policies as a second layer of protection.
-- Prevent users from reading or modifying data belonging to another workspace.
-- Add automated tests for tenant isolation.
-- Keep privileged service credentials server-side only.
+- Every tenant-owned row must include workspace_id.
+- Validate membership and permissions server-side on every request.
+- Never trust a client-supplied workspace_id without authorization.
+- Use RLS as defense in depth.
+- Test cross-workspace read/write denial.
+- Keep privileged credentials server-side.
 
-RESUME CHECKLIST
-[ ] Fetch latest repository state.
-[ ] Inspect main and develop branch heads.
-[ ] Confirm the working branch is develop.
-[ ] Review existing files before overwriting or duplicating implementation.
-[ ] Check whether dependencies have been installed and tests/builds have been run.
-[ ] Implement only the next agreed milestone.
-[ ] Run available tests and builds; report exact results.
-[ ] Commit to develop and provide commit details.
-[ ] Await explicit approval before merging to main.
+NEXT EXECUTION ORDER
+1. Implement frontend Supabase Auth session lifecycle and protected routes.
+2. Add user/workspace/membership migrations, roles, and RLS.
+3. Add tenant-isolation and permission tests.
+4. Connect dashboard to authenticated APIs.
+5. Implement product modules and provider integrations.
+6. Open PR from develop to main; do not merge without explicit user instruction.
 
-PROJECT COMMUNICATION
-- The user prefers practical, direct explanations in Bangla/Banglish.
-- Give clear implementation status: completed, pending, blocked, and unverified.
-- Do not say a feature is complete merely because it is documented or scaffolded.
-- Do not claim repository changes unless the GitHub operation has succeeded and been verified.
-
-PROJECT SKILL NOTE
-docs/PROJECT_SKILL.md is the repository's concise project-specific reusable working guide. Keep both this TXT handoff and docs/PROJECT_SKILL.md updated after each completed milestone. These files are project reference documents; they do not modify the assistant's underlying model or internal skills.
+PROJECT SKILL FILES
+- docs/PROJECT_SKILL.md
+- docs/ecommerce_automation_project_skill.txt
+Keep both updated after each milestone. These files are project documentation, not changes to the assistant's internal model or skills.
