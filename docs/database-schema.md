@@ -1,6 +1,6 @@
 # Initial Data Model
 
-This is the logical schema plan. Concrete migrations and policies will be added in the database milestone.
+This schema is implemented incrementally with Alembic migrations. Migration `0001_identity_workspaces` creates the identity and tenancy foundation. Row Level Security is enabled on these tables immediately; membership policies are added in the tenant-security milestone.
 
 ## Identity and tenancy
 - `users`: platform identity, mapped to the authentication provider subject.
@@ -29,6 +29,15 @@ This is the logical schema plan. Concrete migrations and policies will be added 
 - `call_transcripts`: timestamped utterances and speaker labels.
 - `usage_events`: metered AI tokens, messages, call seconds, and billable event references.
 - `audit_logs`: actor, workspace, action, resource, and structured metadata.
+
+## Implemented identity migration
+- Alembic config: `apps/api/alembic.ini`; migrations live in `apps/api/migrations/versions`.
+- Migration `0001_identity_workspaces` creates `public.users`, `public.workspaces`, and `public.workspace_members`.
+- `public.users.id` references Supabase `auth.users.id`; an Auth trigger synchronizes email, full name, and avatar metadata.
+- Workspace slugs are lowercase and URL-safe; workspace status and member role/status values are constrained.
+- Membership is unique per `(workspace_id, user_id)`; supporting indexes and updated-at triggers are installed.
+- RLS is enabled on all three tables. No permissive policies are added in this migration, so direct browser access remains denied until explicit policies are introduced.
+- Run locally from `apps/api`: `alembic upgrade head` (requires `DATABASE_URL` and a Supabase-compatible `auth.users` table).
 
 ## Required invariants
 - Every tenant-owned table has a non-null `workspace_id`.
