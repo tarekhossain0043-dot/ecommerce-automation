@@ -24,7 +24,7 @@ class WorkspaceCreate(BaseModel):
             raise ValueError("Workspace name must contain at least 2 characters.")
         return normalized
 
-    @field_validator("slug")
+    @field_validator("slug", mode="before")
     @classmethod
     def normalize_slug(cls, value: str) -> str:
         return value.strip().lower()
