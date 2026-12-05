@@ -138,7 +138,9 @@ def test_agent_cannot_read_workspace_member_directory(auth_client: None) -> None
     assert response.status_code == 403
 
 
-def test_owner_can_read_workspace_member_directory(auth_client: None) -> None:
+def test_owner_can_read_workspace_member_directory(
+    auth_client: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
     FakeAsyncClient.expected_payload = {"p_workspace_id": WORKSPACE_ID}
     FakeAsyncClient.response = FakeResponse(
         200,
@@ -170,7 +172,7 @@ def test_owner_can_read_workspace_member_directory(auth_client: None) -> None:
             ],
         )
 
-    FakeAsyncClient.post = post_members
+    monkeypatch.setattr(FakeAsyncClient, "post", post_members)
 
     response = client.get(
         "/api/v1/workspaces/current/members",
