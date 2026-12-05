@@ -75,3 +75,11 @@ Both inbound and outbound calls are in scope. Keep provider-specific code behind
 - The onboarding page lets users select an existing workspace or create a new one.
 - The selected workspace ID is stored in a same-site cookie for UI continuity only. It is not an authorization credential.
 - Every workspace-scoped API must validate the selected workspace against the authenticated user's membership and role; never trust the cookie or an X-Workspace-ID header by itself.
+
+## Workspace-scoped authorization
+- Workspace-scoped API endpoints require both a verified Supabase bearer token and an `X-Workspace-ID` UUID.
+- The API forwards the same user JWT to `get_workspace_access`; the database returns an active workspace membership only when `auth.uid()` is a member.
+- The active workspace ID from a browser cookie/header is a selector only. It is never trusted without the database membership check.
+- Role checks use `require_workspace_roles` in FastAPI and matching database RPC checks for sensitive operations.
+- Workspace member directory access is limited to owner/admin at both API and SQL layers.
+- Migration 0003 supplies membership/role helper functions; the next migration adds explicit RLS policies and table grants.
