@@ -67,3 +67,11 @@ Both inbound and outbound calls are in scope. Keep provider-specific code behind
 - Membership is unique per workspace/user pair and roles are constrained to owner, admin, agent, or analyst.
 - RLS is enabled on these tables at creation. Policies are deliberately restrictive until the workspace authorization migration adds explicit access rules.
 - CI validates the migration against PostgreSQL 16 with a test-only Supabase Auth schema bootstrap.
+
+## Workspace onboarding and selection
+- The authenticated user loads workspace memberships through `GET /api/v1/workspaces`.
+- New workspaces are created through `POST /api/v1/workspaces`, which calls the `create_workspace` RPC using the caller's verified Supabase JWT.
+- The database atomically assigns the creator the owner role.
+- The onboarding page lets users select an existing workspace or create a new one.
+- The selected workspace ID is stored in a same-site cookie for UI continuity only. It is not an authorization credential.
+- Every workspace-scoped API must validate the selected workspace against the authenticated user's membership and role; never trust the cookie or an X-Workspace-ID header by itself.
