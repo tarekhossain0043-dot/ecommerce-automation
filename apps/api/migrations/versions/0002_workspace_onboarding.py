@@ -82,7 +82,7 @@ def upgrade() -> None:
 
             INSERT INTO public.users (id)
             VALUES (v_user_id)
-            ON CONFLICT (id) DO NOTHING;
+            ON CONFLICT ON CONSTRAINT users_pkey DO NOTHING;
 
             INSERT INTO public.workspaces (
                 name, slug, timezone, locale, created_by
