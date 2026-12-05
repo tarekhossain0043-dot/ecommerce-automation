@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     web_origin: str = "http://localhost:3000"
     supabase_url: str = ""
     supabase_anon_key: str = ""
+    database_url: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
