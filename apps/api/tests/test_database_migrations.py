@@ -23,7 +23,7 @@ def test_identity_and_workspace_tables_have_rls_enabled() -> None:
             rows = connection.execute(
                 text(
                     """
-                    SELECT relname, relrowsecurity
+                    SELECT relname, relrowsecurity, relforcerowsecurity
                     FROM pg_class
                     WHERE relnamespace = 'public'::regnamespace
                       AND relname IN ('users', 'workspaces', 'workspace_members')
@@ -31,7 +31,8 @@ def test_identity_and_workspace_tables_have_rls_enabled() -> None:
                 )
             ).all()
 
-        assert {name for name, enabled in rows if enabled} == expected_tables
+        assert {name for name, enabled, _forced in rows if enabled} == expected_tables
+        assert {name for name, _enabled, forced in rows if forced} == expected_tables
     finally:
         engine.dispose()
 
