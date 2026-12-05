@@ -78,10 +78,6 @@ jobs:
         run: psql "postgresql://postgres:postgres@localhost:5432/commerce_automation" -v ON_ERROR_STOP=1 -f scripts/bootstrap_test_postgres.sql
       - name: Apply database migrations
         run: alembic upgrade head
-      - name: Diagnose and display Ruff import ordering
-        run: |
-          ruff check --fix tests/test_database_migrations.py
-          git diff -- tests/test_database_migrations.py
       - name: Run Ruff
         run: ruff check .
       - name: Run API tests
