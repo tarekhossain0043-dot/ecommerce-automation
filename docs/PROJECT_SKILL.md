@@ -106,6 +106,25 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Verified push run #83 passed PostgreSQL 16 migration, Ruff, 13 pytest tests, web ESLint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509862086.
 - Active workspace cookie is a UI selection hint only. Every workspace-scoped API request must still validate membership server-side in the next authorization milestone.
 
+## Milestone 1.8 — Server-side workspace authorization (implemented and CI-verified on develop)
+- Added migration `0003_workspace_authorization` with `is_workspace_member`, `has_workspace_role`, `get_workspace_access`, and `list_workspace_members` SECURITY DEFINER functions. Each derives identity from `auth.uid()`; no user ID is accepted from the browser.
+- Added reusable FastAPI `get_workspace_context` dependency. It requires a valid UUID in `X-Workspace-ID`, validates the Supabase bearer token, and calls `get_workspace_access` with the same user JWT. Non-members/inactive members receive 403.
+- Added `require_workspace_roles` dependency for owner/admin/agent/analyst authorization.
+- Added `GET /api/v1/workspaces/current` for active membership context and `GET /api/v1/workspaces/current/members` restricted to owner/admin.
+- Added CORS support for `X-Workspace-ID`; centralized authenticated Supabase RPC calls and preserve 401/403 semantics.
+- Database integration test verifies the access and member-list RPCs. API tests cover missing/invalid workspace IDs, non-members, agent access, and owner-only member directory access.
+- Verified push run #100 passed PostgreSQL migrations, Ruff, 19 pytest tests, web ESLint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510392320.
+- RLS is enabled but explicit table policies and cross-workspace database isolation tests are the next milestone.
+
+## Remaining work
+1. Add PostgreSQL RLS policies, table grants, and cross-workspace read/write isolation tests.
+2. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
+3. Implement production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+4. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+5. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
+6. Integrate inbound and outbound voice.
+7. Implement production order workflows, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+
 ## Remaining work
 1. Enforce server-side workspace membership and role authorization for every workspace-scoped API operation.
 2. Add PostgreSQL RLS policies and cross-workspace read/write isolation tests.
@@ -134,12 +153,11 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Add server-side workspace context and role dependencies to protected API routes.
-2. Add RLS policies, grants, and cross-workspace isolation tests.
-3. Connect the dashboard to real workspace-scoped data APIs.
-4. Implement AI orchestration and production modules.
-5. Integrate messaging and inbound/outbound voice.
-6. Open PR from develop to main after all agreed tasks pass validation.
+1. Add RLS policies, least-privilege grants, and cross-workspace isolation tests.
+2. Connect dashboard metrics and modules to authenticated workspace-scoped APIs.
+3. Implement AI orchestration and production modules.
+4. Integrate messaging and inbound/outbound voice.
+5. Open PR from develop to main after all agreed tasks pass validation.
 
 ## Status discipline
 Always label work as implemented, functional, demo-only, pending, or unverified. A UI interaction backed by local React state is not a production backend integration. These repository documents are project references and do not modify the assistant's underlying model or internal skills.
