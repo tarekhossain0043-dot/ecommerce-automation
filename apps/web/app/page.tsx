@@ -108,7 +108,32 @@ export default function HomePage() {
           <button className={`workspace-switch ${workspaceOpen ? "is-open" : ""}`} onClick={() => setWorkspaceOpen(!workspaceOpen)} aria-expanded={workspaceOpen}>
             <span className="workspace-avatar">{workspace.slice(0,1)}</span><span className="workspace-copy"><strong>{workspace}</strong><small>Free workspace</small></span><span className="workspace-caret">⌄</span>
           </button>
-          {workspaceOpen && <div className="workspace-dropdown"><span className="dropdown-label">YOUR WORKSPACES</span>{["Northstar Store", "Demo Boutique"].map((name) => <button key={name} onClick={() => { setWorkspace(name); setWorkspaceOpen(false); notify(`Switched to ${name} demo workspace`); }} className="workspace-option"><span className="workspace-avatar small">{name.slice(0,1)}</span><span>{name}</span>{workspace === name && <Icon name="check" size={15}/>}</button>}<button className="workspace-add" onClick={() => notify("Workspace creation will be available with authentication setup.")}><Icon name="plus" size={14}/> Create workspace</button></div>}
+          {workspaceOpen && (
+            <div className="workspace-dropdown">
+              <span className="dropdown-label">YOUR WORKSPACES</span>
+              {["Northstar Store", "Demo Boutique"].map((workspaceName) => (
+                <button
+                  key={workspaceName}
+                  className="workspace-option"
+                  onClick={() => {
+                    setWorkspace(workspaceName);
+                    setWorkspaceOpen(false);
+                    notify(`Switched to ${workspaceName} demo workspace`);
+                  }}
+                >
+                  <span className="workspace-avatar small">{workspaceName.slice(0, 1)}</span>
+                  <span>{workspaceName}</span>
+                  {workspace === workspaceName ? <Icon name="check" size={15} /> : null}
+                </button>
+              ))}
+              <button
+                className="workspace-add"
+                onClick={() => notify("Workspace creation will be available with authentication setup.")}
+              >
+                <Icon name="plus" size={14} /> Create workspace
+              </button>
+            </div>
+          )}
         </div>
         <div className="nav-label">WORKSPACE</div>
         <nav className="main-nav" aria-label="Main navigation">
