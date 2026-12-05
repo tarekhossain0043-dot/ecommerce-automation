@@ -47,10 +47,15 @@ async def call_supabase_rpc(
             detail="Workspace storage is temporarily unavailable.",
         ) from exc
 
-    if response.status_code in (401, 403):
+    if response.status_code == 401:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Workspace request was not authorized.",
+            detail="The Supabase access token is invalid or expired.",
+        )
+    if response.status_code == 403:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="The workspace role does not permit this operation.",
         )
     if response.status_code == 409:
         raise HTTPException(
