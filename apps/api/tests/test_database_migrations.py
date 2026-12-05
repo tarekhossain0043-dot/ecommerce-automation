@@ -4,7 +4,6 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import create_engine, inspect, text
 
-
 DATABASE_URL = os.getenv("DATABASE_URL")
 pytestmark = pytest.mark.skipif(
     not DATABASE_URL,
