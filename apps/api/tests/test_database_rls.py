@@ -99,6 +99,16 @@ def test_rls_isolates_workspace_reads_and_role_scoped_writes() -> None:
 
             assert visible_workspaces == {owner_workspace_id}
             assert visible_profiles == {owner_id}
+            own_profile_update = connection.execute(
+                text("UPDATE public.users SET full_name = 'Owner Profile' WHERE id = :id"),
+                {"id": owner_id},
+            )
+            cross_profile_update = connection.execute(
+                text("UPDATE public.users SET full_name = 'Not Allowed' WHERE id = :id"),
+                {"id": agent_id},
+            )
+            assert own_profile_update.rowcount == 1
+            assert cross_profile_update.rowcount == 0
             assert visible_memberships == {
                 (owner_workspace_id, owner_id),
                 (owner_workspace_id, agent_id),
@@ -149,8 +159,8 @@ def test_rls_isolates_workspace_reads_and_role_scoped_writes() -> None:
 
         with engine.begin() as connection:
             set_authenticated_user(connection, str(owner_id))
-            with connection.begin_nested():
-                with pytest.raises(DBAPIError):
+            with pytest.raises(DBAPIError):
+                with connection.begin_nested():
                     connection.execute(
                         text(
                             """
