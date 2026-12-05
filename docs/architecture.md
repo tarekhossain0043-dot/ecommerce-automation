@@ -11,6 +11,14 @@ CommercePilot is a multi-tenant SaaS. A workspace represents one business. Users
 - **Worker:** Executes retries, scheduled follow-ups, indexing, and asynchronous jobs.
 - **Provider adapters:** Encapsulate Meta messaging APIs and telephony provider APIs.
 
+## Authentication boundary
+- Supabase Auth is the identity provider.
+- The API validates bearer access tokens through Supabase Auth `/auth/v1/user` using the public anon key.
+- The backend exposes `GET /api/v1/auth/me` for the verified user identity.
+- Never use the Supabase service-role key to authenticate an end user.
+- Frontend sign-in/session refresh, workspace membership, and tenant authorization are separate implementation milestones.
+- Current implementation performs a Supabase Auth verification request for each protected API request; monitor latency and availability before considering local JWKS verification.
+
 ## Tenant isolation
 1. Resolve the authenticated user and active workspace on the server.
 2. Verify workspace membership and role for every protected operation.
