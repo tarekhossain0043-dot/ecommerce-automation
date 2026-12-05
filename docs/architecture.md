@@ -1,0 +1,45 @@
+# Architecture Overview
+
+## Product shape
+CommercePilot is a multi-tenant SaaS. A workspace represents one business. Users may belong to multiple workspaces through membership records and receive workspace-scoped roles.
+
+## Runtime boundaries
+- **Web app:** Next.js dashboard and website-chat client.
+- **Core API:** FastAPI authentication boundary, workspace authorization, business APIs, and integration webhooks.
+- **AI orchestration:** Builds grounded responses and selects approved tools. It does not own authoritative product, inventory, payment, or order state.
+- **Voice engine:** Manages inbound/outbound call sessions, streaming audio, transcription, speech synthesis, interruption, and transfer.
+- **Worker:** Executes retries, scheduled follow-ups, indexing, and asynchronous jobs.
+- **Provider adapters:** Encapsulate Meta messaging APIs and telephony provider APIs.
+
+## Tenant isolation
+1. Resolve the authenticated user and active workspace on the server.
+2. Verify workspace membership and role for every protected operation.
+3. Scope all tenant-owned database queries by workspace ID.
+4. Enforce PostgreSQL Row Level Security as defense in depth.
+5. Never trust a workspace ID supplied by the browser without membership validation.
+6. Keep service-role credentials and provider secrets server-side.
+
+## Conversation lifecycle
+1. Receive a provider webhook or website widget event.
+2. Verify provider signature and normalize the event.
+3. Resolve the connected channel to exactly one workspace.
+4. Load only that workspace's conversation and knowledge context.
+5. AI may call allowlisted tools: product lookup, inventory check, lead save, order creation, and human handoff.
+6. Validate tool arguments and authorization; execute state changes transactionally.
+7. Send the response through the originating provider adapter.
+8. Persist message/call events, tool outcomes, and usage records.
+
+## AI trust boundaries
+- Ground prices, inventory, delivery rules, offers, and policies in current workspace data.
+- Do not claim an order or payment succeeded until the backend confirms it.
+- Unknown or conflicting facts trigger clarification or human handoff.
+- Tool execution is permission-checked, idempotent where possible, and auditable.
+
+## Voice MVP
+Both inbound and outbound calls are in scope. Keep provider-specific code behind a telephony interface. The lifecycle covers ringing, answered, active, interrupted, transferred, completed, failed, and timed out. Store consent/recording configuration per workspace and apply applicable laws and provider policies before recording or automated outreach.
+
+## Initial deployment topology
+- Next.js web app: Vercel or Node-compatible hosting.
+- FastAPI, worker, and Redis: Render or equivalent container hosting.
+- PostgreSQL with pgvector: managed PostgreSQL/Supabase.
+- Secrets: hosting provider secret manager; never committed to Git.
