@@ -37,27 +37,32 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keyboard focus styling and `prefers-reduced-motion` support.
 - All data and workspace/channel interactions remain local demo-only; no real API, authentication, persistence, or provider authorization.
 
-### Milestone 1.3 — Frontend validation setup (implemented on develop; execution pending)
-- Added `npm run typecheck` script to `apps/web/package.json`.
-- Added GitHub Actions workflow at `.github/workflows/web-validation.yml`.
-- Workflow is configured to install dependencies, run ESLint, run TypeScript checks, and build the Next.js app on relevant pushes/PRs.
-- Workflow execution result has not yet been confirmed; do not mark validation as passed.
-- Commits:
-  - package script: `faa1f3b3813e2a40973c5a332c4d470151d1acd7`
-  - CI workflow: `977d7a3e43dc057e8222776b1cbbd70dd600af12`
+### Milestone 1.3 — Frontend validation and reproducible installs (complete on develop)
+- Added `npm run typecheck` to `apps/web/package.json`.
+- Added GitHub Actions validation for ESLint, TypeScript, and Next.js production build.
+- Fixed the workspace dropdown JSX parse error discovered by the first CI run.
+- Generated and committed `apps/web/package-lock.json` (npm lockfileVersion 3; 218,790 bytes).
+- CI now uses `npm ci --no-audit --no-fund`, with npm cache keyed by the committed lockfile.
+- CI permissions were returned to least privilege (`contents: read`); temporary lockfile generation/upload/auto-commit steps were removed.
+- Verified GitHub Actions push run #14 and pull-request run #15 passed dependency installation, ESLint, TypeScript check, and Next.js production build.
+- Key commits:
+  - TypeScript script: `faa1f3b3813e2a40973c5a332c4d470151d1acd7`
+  - JSX fix: `fd503ededaadd9e24098d1299e3adbf98331b91b`
+  - Lockfile commit: `84a5c26e99c1f78ae956faa210c1e742b6645cc1`
+  - Final npm ci workflow: `55faa6aa94d2bfb5ca9ce1dd2033ecc7ec284514`
 
 ## Current validation status
-- Dashboard lint: NOT VERIFIED.
-- TypeScript check: NOT VERIFIED.
-- Next.js production build: NOT VERIFIED.
-- GitHub Actions run for the new workflow: no run was returned by the available run lookup at last check.
-- There is no root package.json or workspace-level package manager configuration; frontend commands must run from `apps/web`.
-- No frontend lockfile was present when inspected. CI currently uses `npm install`, not `npm ci`.
+- Dependency installation via committed lockfile and `npm ci`: PASSED.
+- ESLint: PASSED.
+- TypeScript: PASSED.
+- Next.js production build: PASSED.
+- Verified push run: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506899350
+- Verified pull-request run: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47506902515
+- Frontend package commands run from `apps/web`; there is no root package.json/workspace configuration.
+- Dashboard interactions remain demo-only; successful frontend CI does not imply live backend/API integration.
 
 ## Remaining work
-1. Confirm GitHub Actions is enabled and obtain a successful web-validation run; fix all reported lint/type/build failures.
-2. Add and commit a reproducible npm lockfile; switch CI to `npm ci`.
-3. Implement authentication and session management.
+1. Implement authentication and session management.
 4. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
 5. Implement PostgreSQL migrations, workspace-scoped schema, and Row-Level Security.
 6. Enforce server-side tenant authorization for every tenant-owned operation.
@@ -76,9 +81,8 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Add reproducible lockfile and switch CI to npm ci.
-2. Implement authentication and workspace onboarding.
-4. Add workspace/membership migrations, roles, and RLS.
+1. Implement authentication and workspace onboarding.
+2. Add workspace/membership migrations, roles, and RLS.
 5. Add tenant-isolation and role-permission tests.
 6. Connect dashboard data and workspace controls to authenticated APIs.
 7. Implement module routes and channel/voice integrations.
