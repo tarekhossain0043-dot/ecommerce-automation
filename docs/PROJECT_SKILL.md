@@ -73,18 +73,29 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - This is backend access-token verification only. Frontend sign-in/sign-up/sign-out, refresh/session persistence, password reset, workspace membership, role checks, and tenant-scoped database access remain pending.
 - Verification: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47507224515
 
+## Milestone 1.5 — Frontend Supabase Auth lifecycle (implemented on develop)
+- Added Supabase SSR and Supabase JS client dependencies and committed the regenerated npm lockfile.
+- Added browser and server Supabase client factories using `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+- Added Next.js 16 `proxy.ts` session refresh and route gating. Unauthenticated visitors to the dashboard are redirected to `/login`; signed-in users visiting `/login` or `/signup` are redirected to the dashboard.
+- Added sign-in, sign-up, email confirmation callback, forgot-password, reset-password, and sign-out flows.
+- Added a server-side dashboard auth guard using `supabase.auth.getUser()`; the dashboard profile now reflects the signed-in email and exposes sign-out.
+- Added responsive auth styling and documented public Supabase environment variables in `.env.example`.
+- CI run #32 passed npm install, ESLint, TypeScript, Next.js production build, API Ruff, and API tests before the workflow was restored to `npm ci`.
+- A follow-up CI run on the restored lockfile workflow is in progress/required for the final auth commit; live sign-in/email flows still require real Supabase project credentials and redirect URL configuration.
+- Deployment configuration required: set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel; configure Supabase Auth Site URL and allowed redirect URL `https://<your-domain>/auth/callback` (plus localhost for development).
+- Frontend sign-in/session flows are implemented; workspace membership, workspace roles, tenant authorization, and RLS remain separate milestones.
+
 ## Remaining work
-1. Implement the frontend Supabase Auth session lifecycle: sign-in, sign-up, sign-out, refresh, password reset, and protected routes.
-2. Add PostgreSQL migrations for users, workspaces, and workspace memberships.
-3. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
-4. Enforce server-side workspace membership and role authorization for every tenant-owned operation.
-5. Add Row Level Security and cross-workspace isolation tests.
-6. Replace demo dashboard values with authenticated API data.
-7. Implement real routes/pages for Inbox, AI Agents, Voice, Orders, Analytics, and Settings.
-8. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
-9. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
-10. Integrate inbound and outbound voice.
-11. Implement real order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+1. Add PostgreSQL migrations for users, workspaces, and workspace memberships.
+2. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
+3. Enforce server-side workspace membership and role authorization for every tenant-owned operation.
+4. Add Row Level Security and cross-workspace isolation tests.
+5. Replace demo dashboard values with authenticated API data.
+6. Implement real routes/pages for Inbox, AI Agents, Voice, Orders, Analytics, and Settings.
+7. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+8. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
+9. Integrate inbound and outbound voice.
+10. Implement real order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
 
 ## Tenant security requirements
 - Every tenant-owned record must include `workspace_id`.
@@ -94,12 +105,12 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Implement the frontend Supabase Auth session lifecycle and protected routes.
-2. Add user/workspace/membership migrations, workspace onboarding, roles, and RLS.
-3. Add tenant-isolation and role-permission tests.
-4. Connect dashboard data and workspace controls to authenticated APIs.
-5. Implement module routes and channel/voice integrations.
-6. Open PR from develop to main; wait for explicit user approval before merging.
+1. Add user/workspace/membership migrations and workspace onboarding.
+2. Enforce roles, tenant authorization, RLS, and isolation tests.
+3. Connect dashboard data and workspace controls to authenticated APIs.
+4. Implement AI orchestration and module routes.
+5. Integrate messaging and inbound/outbound voice.
+6. Open PR from develop to main; merge only after the agreed validation passes.
 
 ## Status discipline
 Always label work as implemented, functional, demo-only, pending, or unverified. A UI interaction backed by local React state is not a production backend integration. These repository documents are project references and do not modify the assistant's underlying model or internal skills.
