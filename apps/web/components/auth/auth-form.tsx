@@ -69,7 +69,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <Link className="auth-brand" href="/"><span className="auth-brand-mark">c</span><span>commerce<span>pilot</span></span></Link>
+        <Link className="auth-brand" href="/login"><span className="auth-brand-mark">c</span><span>commerce<span>pilot</span></span></Link>
         <div className="auth-heading">
           <span className="auth-eyebrow">COMMERCE AUTOMATION</span>
           <h1>{config.title}</h1>
@@ -80,7 +80,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <input id="auth-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" />
           {mode !== "forgot" && <>
             <label htmlFor="auth-password">Password</label>
-            <input id="auth-password" type="password" minLength={8} autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" />
+            <input id="auth-password" type="password" minLength={mode === "login" ? 1 : 8} autoComplete={mode === "login" ? "current-password" : "new-password"} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" />
           </>}
           {mode === "login" && <div className="auth-inline-link"><Link href="/forgot-password">Forgot password?</Link></div>}
           {error && <p className="auth-alert error" role="alert">{error}</p>}
