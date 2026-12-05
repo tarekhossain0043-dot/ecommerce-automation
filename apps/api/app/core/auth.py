@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+from typing import Annotated
+
 import httpx
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
-from typing import Annotated
 
 from app.core.config import Settings, get_settings
 
