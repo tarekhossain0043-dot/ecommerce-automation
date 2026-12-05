@@ -113,27 +113,36 @@ MILESTONE 1.7 — WORKSPACE ONBOARDING AND MEMBERSHIP SELECTION (IMPLEMENTED AND
 - Verified run #83: PostgreSQL migration, Ruff, 13 pytest tests, ESLint, TypeScript, and Next production build all passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509862086.
 - The workspace cookie is only a selection hint. Protected APIs must independently verify the active workspace membership and role.
 
+MILESTONE 1.8 — SERVER-SIDE WORKSPACE AUTHORIZATION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0003_workspace_authorization with SECURITY DEFINER functions is_workspace_member, has_workspace_role, get_workspace_access, and list_workspace_members. All derive identity from auth.uid().
+- Added reusable FastAPI get_workspace_context dependency. It requires X-Workspace-ID, validates the bearer token, and confirms active membership via get_workspace_access using the same user JWT.
+- Added require_workspace_roles dependency for owner/admin/agent/analyst checks.
+- Added GET /api/v1/workspaces/current and GET /api/v1/workspaces/current/members; member directory is owner/admin-only.
+- Added X-Workspace-ID to CORS allowed headers and centralized Supabase RPC transport.
+- Added PostgreSQL integration coverage for workspace access/member-list RPCs and API tests for missing/invalid workspace ID, non-member denial, agent access, and owner-only member directory.
+- Verified run #100: PostgreSQL migrations, Ruff, 19 pytest tests, ESLint, TypeScript, and production build passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510392320.
+- Explicit RLS policies and cross-workspace read/write isolation tests remain the next milestone.
+
 REMAINING WORK
-1. Server-side workspace membership and role authorization for every workspace-scoped API operation.
-2. PostgreSQL RLS policies and cross-workspace read/write isolation tests.
-3. Replace demo dashboard values/conversations with authenticated API data.
-4. Production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
-5. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
-6. WhatsApp, Messenger, Instagram, Website Chat integrations.
-7. Inbound and outbound voice integrations.
-8. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+1. PostgreSQL RLS policies, least-privilege grants, and cross-workspace read/write isolation tests.
+2. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
+3. Production Inbox, AI Agents, Voice, Orders, Analytics, Settings modules.
+4. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+5. WhatsApp, Messenger, Instagram, Website Chat integrations.
+6. Inbound and outbound voice integrations.
+7. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
 - Every tenant-owned row must include workspace_id.
-- Never trust a workspace ID from the browser without a server-side membership check.
-- Enforce roles server-side for every write and sensitive read.
+- Never trust a browser-supplied workspace ID or cookie without server-side membership verification.
+- Enforce role permissions server-side for every write and sensitive read.
 - Use PostgreSQL RLS as defense in depth.
 - Test cross-workspace read/write denial.
-- Keep privileged credentials server-side.
+- Keep service-role and provider credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Add server-side workspace context and role dependencies to protected API routes.
-2. Add RLS policies, grants, and cross-workspace isolation tests.
+1. Add PostgreSQL RLS policies and least-privilege grants.
+2. Add cross-workspace isolation tests for every tenant table.
 3. Connect dashboard to real workspace-scoped APIs.
 4. Implement AI orchestration and production modules.
 5. Integrate messaging and inbound/outbound voice.
