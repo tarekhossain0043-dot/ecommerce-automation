@@ -69,3 +69,62 @@ def test_auth_user_trigger_creates_profile() -> None:
             )
     finally:
         engine.dispose()
+
+def test_workspace_rpcs_create_owner_and_list_membership() -> None:
+    assert DATABASE_URL is not None
+    user_id = uuid4()
+    engine = create_engine(DATABASE_URL)
+    try:
+        with engine.begin() as connection:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO auth.users (id, email, raw_user_meta_data)
+                    VALUES (:id, :email, CAST(:metadata AS jsonb))
+                    """
+                ),
+                {
+                    "id": user_id,
+                    "email": "workspace-owner@example.com",
+                    "metadata": '{"full_name":"Workspace Owner"}',
+                },
+            )
+
+        try:
+            with engine.begin() as connection:
+                connection.execute(text("SET LOCAL ROLE authenticated"))
+                connection.execute(
+                    text("SELECT set_config('request.jwt.claim.sub', :user_id, true)"),
+                    {"user_id": str(user_id)},
+                )
+                created = connection.execute(
+                    text(
+                        """
+                        SELECT id, name, slug, role
+                        FROM public.create_workspace(
+                            :name, :slug, :timezone, :locale
+                        )
+                        """
+                    ),
+                    {
+                        "name": "Workspace RPC Test",
+                        "slug": f"workspace-rpc-{str(user_id)[:8]}",
+                        "timezone": "Asia/Dhaka",
+                        "locale": "en",
+                    },
+                ).one()
+                listed = connection.execute(
+                    text("SELECT id, role FROM public.list_my_workspaces()")
+                ).all()
+
+                assert created.name == "Workspace RPC Test"
+                assert created.role == "owner"
+                assert any(row.id == created.id and row.role == "owner" for row in listed)
+        finally:
+            with engine.begin() as connection:
+                connection.execute(
+                    text("DELETE FROM auth.users WHERE id = :id"),
+                    {"id": user_id},
+                )
+    finally:
+        engine.dispose()
