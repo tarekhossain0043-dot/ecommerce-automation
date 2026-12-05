@@ -7,6 +7,8 @@ class Settings(BaseSettings):
     app_name: str = "CommercePilot API"
     app_env: str = "development"
     web_origin: str = "http://localhost:3000"
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
