@@ -59,3 +59,11 @@ Both inbound and outbound calls are in scope. Keep provider-specific code behind
 - The dashboard performs a server-side `auth.getUser()` check before rendering.
 - Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in the web deployment, and allow the callback URL in Supabase Auth settings.
 - This establishes identity only. Workspace membership, active workspace selection, roles, tenant-scoped API access, and RLS are enforced in later milestones.
+
+## PostgreSQL identity and workspace schema
+- Alembic manages migrations from `apps/api/migrations`.
+- The first migration creates `public.users`, `public.workspaces`, and `public.workspace_members`.
+- User profiles are linked to Supabase Auth identities through `auth.users(id)`; a database trigger synchronizes basic profile metadata.
+- Membership is unique per workspace/user pair and roles are constrained to owner, admin, agent, or analyst.
+- RLS is enabled on these tables at creation. Policies are deliberately restrictive until the workspace authorization migration adds explicit access rules.
+- CI validates the migration against PostgreSQL 16 with a test-only Supabase Auth schema bootstrap.
