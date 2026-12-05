@@ -40,6 +40,7 @@ def test_auth_user_trigger_creates_profile() -> None:
     assert DATABASE_URL is not None
     user_id = uuid4()
     engine = create_engine(DATABASE_URL)
+    workspace_id = None
     try:
         with engine.begin() as connection:
             connection.execute(
@@ -117,11 +118,17 @@ def test_workspace_rpcs_create_owner_and_list_membership() -> None:
                     text("SELECT id, role FROM public.list_my_workspaces()")
                 ).all()
 
+                workspace_id = created.id
                 assert created.name == "Workspace RPC Test"
                 assert created.role == "owner"
                 assert any(row.id == created.id and row.role == "owner" for row in listed)
         finally:
             with engine.begin() as connection:
+                if workspace_id is not None:
+                    connection.execute(
+                        text("DELETE FROM public.workspaces WHERE id = :id"),
+                        {"id": workspace_id},
+                    )
                 connection.execute(
                     text("DELETE FROM auth.users WHERE id = :id"),
                     {"id": user_id},
