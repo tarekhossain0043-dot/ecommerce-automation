@@ -7,10 +7,10 @@ https://github.com/tarekhossain0043-dot/ecommerce-automation.git
 
 PRODUCT SCOPE
 - Multi-tenant SaaS for multiple businesses.
-- Channels in scope: WhatsApp, Messenger, Instagram, Website Chat.
+- Channels: WhatsApp, Messenger, Instagram, Website Chat.
 - Voice MVP: inbound AND outbound.
-- AI language support: Bengali, Banglish, English.
-- AI must use verified business knowledge only and never invent prices, policies, delivery terms, or order statuses.
+- AI languages: Bengali, Banglish, English.
+- AI must use verified business knowledge only; never invent prices, policies, delivery terms, or order statuses.
 - Capture leads/orders and escalate uncertain or human-requested cases.
 
 GIT WORKFLOW
@@ -18,86 +18,82 @@ GIT WORKFLOW
 - Never merge to main without explicit user instruction.
 - Inspect refs/files before edits.
 - Never commit credentials or secrets.
-- Report tests/builds as unverified unless actually executed.
-- Distinguish local demo interactions from real production functionality.
+- Do not claim tests/builds passed unless execution results confirm success.
+- Clearly distinguish local demo interactions from production functionality.
 
-MILESTONE 1 — FOUNDATION (MERGED)
-Implemented:
+COMPLETED — MILESTONE 1: FOUNDATION (MERGED TO MAIN)
 - FastAPI scaffold, config, root endpoint, health endpoint, pytest scaffold.
 - Next.js App Router frontend scaffold.
 - PostgreSQL + pgvector and Redis Docker Compose foundation.
-- README, .gitignore, .env.example.
-- Architecture and database schema docs.
-PR #1 merged to main.
-Merge SHA: 67303cb298fa5160df9cd7d7820b2853287ea7be.
-Install, tests, and production build were not run.
+- README, .gitignore, .env.example, architecture and database schema docs.
+- PR #1 merged; SHA: 67303cb298fa5160df9cd7d7820b2853287ea7be.
 
-MILESTONE 1.1 — WORKSPACE DASHBOARD UI (MERGED)
-Implemented:
-- Responsive dashboard layout with sidebar and workspace presentation.
-- Channel list for WhatsApp, Messenger, Instagram, Website Chat.
-- Topbar, KPI cards, recent conversations, channel performance chart.
+COMPLETED — MILESTONE 1.1: WORKSPACE DASHBOARD UI (MERGED TO MAIN)
+- Responsive dashboard, sidebar, workspace presentation, channel list, topbar.
+- KPI cards, recent conversations, channel performance chart.
 - AI agent status and voice setup panel.
-- Desktop, tablet, mobile responsive styles.
-PR #2 merged to main.
-Merge SHA: 7052d06ebf3dc18782d26b92d7249c299a1b2974.
+- Desktop/tablet/mobile styling.
+- PR #2 merged; SHA: 7052d06ebf3dc18782d26b92d7249c299a1b2974.
 
-MILESTONE 1.2 — INTERACTIVE DASHBOARD (IMPLEMENTED ON DEVELOP)
-Implemented:
-- Converted dashboard into a client-side interactive React page.
-- Live local search across sample conversations.
-- Channel filters, result count, and empty-search state.
-- 7/30/90-day period selector updates sample KPIs and chart series.
-- Workspace dropdown with two local demo workspace selections.
-- Notification popover.
-- Connect-channel modal with selectable channel options and explicit pending-integration disclosure.
-- Sidebar active state and scroll navigation for existing sections; not-yet-built modules show explanatory toast.
-- Toast feedback for local demo actions.
-- Animated KPI entrance, chart bar growth, card hover lift/shadow, nav hover, avatar motion, modal/popover/toast transitions.
-- Keyboard focus styling and prefers-reduced-motion support.
+IMPLEMENTED ON DEVELOP — MILESTONE 1.2: INTERACTIVE DASHBOARD
+- Client-side React state and memoized sample conversation filtering.
+- Live local search by name, message, channel, status.
+- Channel filters, counts, empty state.
+- 7/30/90-day controls update demo KPI and chart values.
+- Demo workspace dropdown, notification popover, connect-channel modal.
+- Sidebar active state and section scrolling; unavailable modules show explanatory toast.
+- Toast feedback, KPI entrance, chart growth, card hover lift/shadow, nav/avatar motion, modal/popover/toast transitions.
+- Keyboard focus and prefers-reduced-motion support.
+- IMPORTANT: All content and interactions remain demo-only. No real API, authentication, database persistence, workspace management, provider authorization, or live analytics.
 
-IMPORTANT: INTERACTIONS ARE FRONTEND DEMO ONLY
-All metrics, conversations, notifications, workspace names, agent status and chart values are sample/demo data. No backend API, authentication, database persistence, real workspace management, messaging provider authorization, or live analytics is connected. Channel selection in the modal does not connect an external account.
+IMPLEMENTED ON DEVELOP — MILESTONE 1.3: VALIDATION SETUP
+- Added npm run typecheck script to apps/web/package.json.
+- Added .github/workflows/web-validation.yml.
+- CI is configured to run npm install, ESLint, TypeScript check, and Next.js production build for relevant pushes and PRs.
+- Latest commits:
+  - package script: faa1f3b3813e2a40973c5a332c4d470151d1acd7
+  - CI workflow: 977d7a3e43dc057e8222776b1cbbd70dd600af12
 
-MILESTONE 1.2 COMMITS ON DEVELOP
-- apps/web/app/page.tsx: b931ae763ded3ed3a7cfdd134514bb36fa5aa2d2
-- apps/web/app/globals.css: 97f54b8fc18e739d119fe7b6cec4e98d8add82ef
-
-VALIDATION STATUS
-- npm install, ESLint, TypeScript check, and Next.js production build have NOT been run for Milestone 1.2 in this environment.
-- Do not claim the code passes build or tests until these commands have actually run.
+VALIDATION STATUS — NOT YET VERIFIED
+- ESLint result: not verified.
+- TypeScript result: not verified.
+- Next.js production build: not verified.
+- GitHub Actions run for new workflow was not returned by the available lookup.
+- Frontend package commands run from apps/web; no root package.json/workspace config was found.
+- No npm lockfile was present at inspection; CI currently uses npm install. Add a lockfile and switch to npm ci.
 
 REMAINING WORK
-1. Run npm install, lint, typecheck, and Next.js production build; fix errors.
-2. Replace all demo KPIs, conversations, workspaces, notifications, chart values, and agent state with authenticated API data.
-3. Implement actual Inbox, AI Agents, Voice, Orders, Analytics, and Settings routes/pages.
-4. Implement authentication and session management.
-5. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
-6. Implement PostgreSQL migrations, workspace-scoped schema, and RLS.
-7. Enforce server-side tenant authorization on every tenant-owned operation.
-8. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
-9. Integrate WhatsApp, Messenger, Instagram, Website Chat.
-10. Integrate inbound and outbound voice workflows.
-11. Implement production order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+1. Confirm Actions enabled, obtain CI run, fix lint/type/build failures.
+2. Generate and commit package-lock.json; update CI to npm ci.
+3. Authentication, sessions, login, registration, password reset.
+4. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+5. PostgreSQL migrations, workspace-scoped schema, RLS.
+6. Server-side tenant authorization for every tenant-owned request.
+7. Replace demo dashboard values with authenticated API data.
+8. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
+9. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+10. WhatsApp, Messenger, Instagram, Website Chat integrations.
+11. Inbound and outbound voice integrations.
+12. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
-- Every tenant-owned row must have workspace_id.
-- Validate membership and permissions server-side for every request.
-- Never trust client-provided workspace_id without authorization.
-- Use database RLS as defense in depth.
-- Test that one workspace cannot read or modify another workspace's data.
-- Keep service credentials server-side only.
+- Every tenant-owned row must include workspace_id.
+- Validate membership and permissions server-side on every request.
+- Never trust a client-supplied workspace_id without authorization.
+- Use RLS as defense in depth.
+- Test cross-workspace read/write denial.
+- Keep privileged credentials server-side.
 
-NEXT RECOMMENDED MILESTONE
-1. Validate the dashboard build/lint/typecheck.
-2. Implement authentication and workspace onboarding.
-3. Add workspace/membership migrations, role model, and RLS.
-4. Add cross-workspace isolation and role tests.
-5. Connect dashboard to real authenticated API data.
-6. Implement actual module routes and provider integrations.
-7. Open PR from develop to main; wait for explicit user approval before merge.
+NEXT EXECUTION ORDER
+1. Verify frontend CI and build.
+2. Add lockfile and reliable npm ci workflow.
+3. Implement authentication and workspace onboarding.
+4. Add workspace/membership migrations, roles, RLS, and isolation tests.
+5. Connect dashboard to authenticated APIs.
+6. Implement product modules and provider integrations.
+7. Open PR from develop to main; do not merge without explicit user instruction.
 
 PROJECT SKILL FILES
-- docs/PROJECT_SKILL.md — concise project-specific working guide.
-- docs/ecommerce_automation_project_skill.txt — detailed handoff guide.
-Keep both updated after each completed milestone. These repository documents are project references; they do not alter the assistant's underlying model or internal skills.
+- docs/PROJECT_SKILL.md
+- docs/ecommerce_automation_project_skill.txt
+Keep both updated after each milestone. These files are project documentation, not changes to the assistant's internal model or skills.
