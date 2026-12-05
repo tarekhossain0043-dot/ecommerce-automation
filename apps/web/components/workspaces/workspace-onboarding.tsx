@@ -151,7 +151,7 @@ export function WorkspaceOnboarding() {
           <button className="auth-submit" type="submit" disabled={saving || loading}>{saving ? "Creating workspace…" : "Create workspace"}</button>
         </form>
         {loading && <p className="workspace-loading">Loading your workspaces…</p>}
-        <p className="auth-footer"><a href="/auth/signout">Sign out</a></p>
+        <form action="/auth/signout" method="post" className="workspace-signout"><button type="submit">Sign out</button></form>
       </section>
     </main>
   );
