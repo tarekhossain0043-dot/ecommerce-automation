@@ -67,17 +67,29 @@ VALIDATION STATUS — PASSED ON DEVELOP
 - Frontend package commands run from apps/web; no root package.json/workspace config was found.
 - Dashboard interactions remain demo-only; CI success does not mean production APIs are connected.
 
+MILESTONE 1.4 — SUPABASE API AUTHENTICATION BOUNDARY (IMPLEMENTED ON DEVELOP)
+- Added SUPABASE_URL and SUPABASE_ANON_KEY configuration.
+- Added httpx runtime dependency. Backend validates bearer tokens using Supabase Auth /auth/v1/user with the public anon key; service-role key is not used for end-user authentication.
+- Added get_current_user dependency and protected GET /api/v1/auth/me endpoint.
+- Invalid/expired token -> 401; missing auth config/provider outage -> 503; unexpected upstream response -> 502.
+- Added tests for missing token, valid identity, invalid token, provider outage, and missing auth configuration.
+- Added API Ruff and pytest jobs to GitHub Actions; API path changes trigger PR validation.
+- Push run #27 and PR run #28 passed; API suite: 6 passed; Ruff: all checks passed.
+- CI: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47507224515
+- Backend token verification is implemented; frontend login/refresh/logout, password reset, workspace membership, roles, and tenant-scoped database authorization are not implemented yet.
+
 REMAINING WORK
-1. Authentication, sessions, login, registration, password reset.
-2. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
-5. PostgreSQL migrations, workspace-scoped schema, RLS.
-6. Server-side tenant authorization for every tenant-owned request.
-7. Replace demo dashboard values with authenticated API data.
-8. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
-9. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-10. WhatsApp, Messenger, Instagram, Website Chat integrations.
-11. Inbound and outbound voice integrations.
-12. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+1. Frontend Supabase Auth: sign-in, sign-up, sign-out, refresh, password reset, protected routes.
+2. PostgreSQL migrations for users, workspaces, and workspace memberships.
+3. Workspace creation, membership, switching, roles: Owner/Admin/Agent/Analyst.
+4. Server-side workspace membership and role authorization for every tenant-owned request.
+5. RLS and cross-workspace isolation tests.
+6. Replace demo dashboard values with authenticated API data.
+7. Real Inbox, AI Agents, Voice, Orders, Analytics, Settings pages/routes.
+8. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+9. WhatsApp, Messenger, Instagram, Website Chat integrations.
+10. Inbound and outbound voice integrations.
+11. Production order workflows, analytics, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
 - Every tenant-owned row must include workspace_id.
@@ -88,11 +100,12 @@ TENANT SECURITY REQUIREMENTS
 - Keep privileged credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Implement authentication and workspace onboarding.
-2. Add workspace/membership migrations, roles, RLS, and isolation tests.
-5. Connect dashboard to authenticated APIs.
-6. Implement product modules and provider integrations.
-7. Open PR from develop to main; do not merge without explicit user instruction.
+1. Implement frontend Supabase Auth session lifecycle and protected routes.
+2. Add user/workspace/membership migrations, roles, and RLS.
+3. Add tenant-isolation and permission tests.
+4. Connect dashboard to authenticated APIs.
+5. Implement product modules and provider integrations.
+6. Open PR from develop to main; do not merge without explicit user instruction.
 
 PROJECT SKILL FILES
 - docs/PROJECT_SKILL.md
