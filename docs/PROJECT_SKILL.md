@@ -76,9 +76,8 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Complete and verify frontend CI (lint, typecheck, production build).
-2. Add reproducible lockfile and reliable CI install.
-3. Implement authentication and workspace onboarding.
+1. Add reproducible lockfile and switch CI to npm ci.
+2. Implement authentication and workspace onboarding.
 4. Add workspace/membership migrations, roles, and RLS.
 5. Add tenant-isolation and role-permission tests.
 6. Connect dashboard data and workspace controls to authenticated APIs.
