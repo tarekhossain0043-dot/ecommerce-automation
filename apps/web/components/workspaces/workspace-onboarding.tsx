@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/client";
@@ -117,7 +118,7 @@ export function WorkspaceOnboarding() {
   return (
     <main className="workspace-onboarding-page">
       <section className="workspace-onboarding-card">
-        <a className="auth-brand" href="/"><span className="auth-brand-mark">c</span><span>commerce<span>pilot</span></span></a>
+        <Link className="auth-brand" href="/"><span className="auth-brand-mark">c</span><span>commerce<span>pilot</span></span></Link>
         <div className="auth-heading">
           <span className="auth-eyebrow">WORKSPACE SETUP</span>
           <h1>Set up your business workspace</h1>
