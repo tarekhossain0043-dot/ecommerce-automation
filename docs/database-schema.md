@@ -55,6 +55,15 @@ This schema is implemented incrementally with Alembic migrations. Migration `000
 - `GET /api/v1/workspaces/current/members` is restricted to owner/admin both in FastAPI dependencies and in the database RPC.
 - The workspace cookie/header is a selector only, never an authorization credential.
 
+## Implemented tenant RLS policies
+- Migration `0004_workspace_rls` revokes broad privileges from PUBLIC, `anon`, and `authenticated`, then grants only the minimum required table/column privileges.
+- `users`: authenticated users may select/update their own profile only; updates are limited to `full_name` and `avatar_url`.
+- `workspaces`: select requires active membership; update requires owner/admin and is limited to `name`, `timezone`, and `locale`.
+- `workspace_members`: select is limited to the current member or an owner/admin of that workspace. Direct writes are not granted.
+- RLS is both enabled and forced on all three tables.
+- Workspace creation and member listing use narrowly scoped authenticated SECURITY DEFINER RPCs; browser-supplied IDs are never accepted as identity.
+- CI runs PostgreSQL 16 isolation tests covering cross-workspace read/write denial and role-based permissions.
+
 ## Required invariants
 - Every tenant-owned table has a non-null `workspace_id`.
 - Composite foreign keys prevent cross-workspace references.
