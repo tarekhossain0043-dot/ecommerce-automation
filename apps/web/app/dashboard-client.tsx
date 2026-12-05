@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 
 type Channel = "WhatsApp" | "Messenger" | "Instagram" | "Website chat";
@@ -58,6 +59,7 @@ function MetricCard({ title, value, change, detail, icon, color, index }: { titl
 }
 
 export default function DashboardClient({ userEmail, workspaces, activeWorkspaceId: initialWorkspaceId }: { userEmail: string; workspaces: WorkspaceOption[]; activeWorkspaceId: string }) {
+  const router = useRouter();
   const [period, setPeriod] = useState<Period>("30 days");
   const [query, setQuery] = useState("");
   const [channelFilter, setChannelFilter] = useState<"All" | Channel>("All");
@@ -133,7 +135,7 @@ export default function DashboardClient({ userEmail, workspaces, activeWorkspace
               ))}
               <button
                 className="workspace-add"
-                onClick={() => window.location.assign("/onboarding")}
+                onClick={() => router.push("/onboarding")}
               >
                 <Icon name="plus" size={14} /> Create workspace
               </button>
