@@ -47,6 +47,14 @@ This schema is implemented incrementally with Alembic migrations. Migration `000
 - The FastAPI workspace endpoints validate the Supabase bearer token and forward that same user JWT to PostgREST.
 - Workspace listing returns only active memberships for the authenticated identity.
 
+## Implemented server-side workspace authorization
+- Migration `0003_workspace_authorization` adds `is_workspace_member`, `has_workspace_role`, `get_workspace_access`, and `list_workspace_members`.
+- Every function derives the caller from Supabase `auth.uid()`; caller identity is not accepted as an argument.
+- FastAPI requires `X-Workspace-ID` for workspace-scoped endpoints, validates it as a UUID, and checks active membership with the caller's verified JWT.
+- `GET /api/v1/workspaces/current` exposes the caller's role in the selected workspace.
+- `GET /api/v1/workspaces/current/members` is restricted to owner/admin both in FastAPI dependencies and in the database RPC.
+- The workspace cookie/header is a selector only, never an authorization credential.
+
 ## Required invariants
 - Every tenant-owned table has a non-null `workspace_id`.
 - Composite foreign keys prevent cross-workspace references.
