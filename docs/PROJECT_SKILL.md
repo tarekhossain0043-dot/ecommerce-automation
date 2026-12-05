@@ -96,17 +96,35 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Added database integration tests for schema existence, RLS flags, and the Auth-to-profile trigger.
 - Verified push run #63 passed PostgreSQL 16 bootstrap, `alembic upgrade head`, Ruff, 8 pytest tests (including schema/RLS/profile-trigger integration tests), web lint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509306618.
 
+## Milestone 1.7 — Workspace onboarding and membership selection (implemented and CI-verified on develop)
+- Added migration `0002_workspace_onboarding` with `create_workspace` and `list_my_workspaces` PostgreSQL RPCs. Both are `SECURITY DEFINER`, use `auth.uid()`, and are executable only by the authenticated role.
+- Workspace creation atomically creates the workspace and grants the creator the `owner` membership; duplicate slugs and invalid names/slugs are rejected by database constraints/validation.
+- Added authenticated FastAPI endpoints `GET /api/v1/workspaces` and `POST /api/v1/workspaces`. Requests are validated by Supabase Auth first, then the same user JWT is forwarded to Supabase PostgREST; service-role credentials are not used.
+- Added API tests for listing, creating, slug normalization/validation, and duplicate conflict handling.
+- Added protected `/onboarding` page for selecting existing workspaces or creating a new one.
+- Dashboard now loads only the signed-in user's workspaces from the API, redirects users with no workspace to onboarding, and uses a membership-backed workspace switcher persisted in a same-site cookie.
+- Verified push run #83 passed PostgreSQL 16 migration, Ruff, 13 pytest tests, web ESLint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509862086.
+- Active workspace cookie is a UI selection hint only. Every workspace-scoped API request must still validate membership server-side in the next authorization milestone.
+
 ## Remaining work
-1. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
-2. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
-3. Enforce server-side workspace membership and role authorization for every tenant-owned operation.
-4. Add Row Level Security and cross-workspace isolation tests.
-5. Replace demo dashboard values with authenticated API data.
-6. Implement real routes/pages for Inbox, AI Agents, Voice, Orders, Analytics, and Settings.
-7. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
-8. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
-9. Integrate inbound and outbound voice.
-10. Implement real order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+1. Enforce server-side workspace membership and role authorization for every workspace-scoped API operation.
+2. Add PostgreSQL RLS policies and cross-workspace read/write isolation tests.
+3. Replace demo dashboard metrics/conversations with authenticated API data.
+4. Implement production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+5. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+6. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
+7. Integrate inbound and outbound voice.
+8. Implement production order workflows, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
+
+## Remaining work
+1. Enforce server-side workspace membership and role authorization for every tenant-owned operation.
+2. Add Row Level Security and cross-workspace isolation tests.
+3. Replace demo dashboard values with authenticated API data.
+4. Implement real routes/pages for Inbox, AI Agents, Voice, Orders, Analytics, and Settings.
+5. Implement AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, and human handoff.
+6. Integrate WhatsApp, Messenger, Instagram, and Website Chat.
+7. Integrate inbound and outbound voice.
+8. Implement real order workflows, analytics, billing, usage metering, subscriptions, observability, rate limits, security hardening, and end-to-end tests.
 
 ## Tenant security requirements
 - Every tenant-owned record must include `workspace_id`.
@@ -116,12 +134,12 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Keep privileged credentials server-side.
 
 ## Next recommended steps
-1. Implement workspace creation, membership, switching, and roles.
-2. Enforce roles, tenant authorization, RLS, and isolation tests.
-3. Connect dashboard data and workspace controls to authenticated APIs.
-4. Implement AI orchestration and module routes.
+1. Add server-side workspace context and role dependencies to protected API routes.
+2. Add RLS policies, grants, and cross-workspace isolation tests.
+3. Connect the dashboard to real workspace-scoped data APIs.
+4. Implement AI orchestration and production modules.
 5. Integrate messaging and inbound/outbound voice.
-6. Open PR from develop to main; merge only after the agreed validation passes.
+6. Open PR from develop to main after all agreed tasks pass validation.
 
 ## Status discipline
 Always label work as implemented, functional, demo-only, pending, or unverified. A UI interaction backed by local React state is not a production backend integration. These repository documents are project references and do not modify the assistant's underlying model or internal skills.
