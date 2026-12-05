@@ -115,14 +115,24 @@ def test_workspace_rpcs_create_owner_and_list_membership() -> None:
                         "locale": "en",
                     },
                 ).one()
+                access = connection.execute(
+                    text("SELECT id, name, slug, role FROM public.get_workspace_access(:id)"),
+                    {"id": created.id},
+                ).one()
                 listed = connection.execute(
                     text("SELECT id, role FROM public.list_my_workspaces()")
+                ).all()
+                member_rows = connection.execute(
+                    text("SELECT user_id, role FROM public.list_workspace_members(:id)"),
+                    {"id": created.id},
                 ).all()
 
                 workspace_id = created.id
                 assert created.name == "Workspace RPC Test"
                 assert created.role == "owner"
+                assert access.id == created.id and access.role == "owner"
                 assert any(row.id == created.id and row.role == "owner" for row in listed)
+                assert len(member_rows) == 1 and member_rows[0].role == "owner"
         finally:
             with engine.begin() as connection:
                 if workspace_id is not None:
