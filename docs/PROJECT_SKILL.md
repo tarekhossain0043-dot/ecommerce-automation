@@ -85,7 +85,7 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - Deployment configuration required: set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel; configure Supabase Auth Site URL and allowed redirect URL `https://<your-domain>/auth/callback` (plus localhost for development).
 - Frontend sign-in/session flows are implemented; workspace membership, workspace roles, tenant authorization, and RLS remain separate milestones.
 
-## Milestone 1.6 — Identity and tenancy database migrations (implemented on develop; CI verification pending)
+## Milestone 1.6 — Identity and tenancy database migrations (implemented and CI-verified on develop)
 - Added Alembic configuration and migration environment for PostgreSQL.
 - Added runtime dependencies: SQLAlchemy 2, Alembic, and psycopg 3.
 - Added migration `0001_identity_workspaces` creating `public.users`, `public.workspaces`, and `public.workspace_members`.
@@ -94,7 +94,7 @@ Multi-tenant e-commerce automation SaaS for multiple businesses. Planned channel
 - RLS is enabled immediately on all three tenant identity tables. This migration intentionally creates no permissive policies; access remains denied until policy/function migrations are implemented.
 - Added CI PostgreSQL 16 service, a test-only Supabase Auth schema bootstrap, and an actual `alembic upgrade head` step before API tests.
 - Added database integration tests for schema existence, RLS flags, and the Auth-to-profile trigger.
-- Validation is pending the current GitHub Actions run; do not mark migration successful until the PostgreSQL migration and integration test steps pass.
+- Verified push run #63 passed PostgreSQL 16 bootstrap, `alembic upgrade head`, Ruff, 8 pytest tests (including schema/RLS/profile-trigger integration tests), web lint, TypeScript, and production build: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47509306618.
 
 ## Remaining work
 1. Implement workspace creation, membership, switching, and roles: Owner, Admin, Agent, Analyst.
