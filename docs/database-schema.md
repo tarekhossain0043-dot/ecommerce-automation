@@ -39,6 +39,14 @@ This schema is implemented incrementally with Alembic migrations. Migration `000
 - RLS is enabled on all three tables. No permissive policies are added in this migration, so direct browser access remains denied until explicit policies are introduced.
 - Run locally from `apps/api`: `alembic upgrade head` (requires `DATABASE_URL` and a Supabase-compatible `auth.users` table).
 
+## Implemented workspace onboarding RPCs
+- Migration `0002_workspace_onboarding` adds `public.create_workspace` and `public.list_my_workspaces`.
+- Both functions derive the caller from `auth.uid()`; caller identity is never accepted as a function parameter.
+- `create_workspace` atomically creates the workspace and its active `owner` membership.
+- Only the Supabase `authenticated` role can execute these RPCs; public execution is revoked.
+- The FastAPI workspace endpoints validate the Supabase bearer token and forward that same user JWT to PostgREST.
+- Workspace listing returns only active memberships for the authenticated identity.
+
 ## Required invariants
 - Every tenant-owned table has a non-null `workspace_id`.
 - Composite foreign keys prevent cross-workspace references.
