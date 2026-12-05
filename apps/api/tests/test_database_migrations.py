@@ -40,7 +40,6 @@ def test_auth_user_trigger_creates_profile() -> None:
     assert DATABASE_URL is not None
     user_id = uuid4()
     engine = create_engine(DATABASE_URL)
-    workspace_id = None
     try:
         with engine.begin() as connection:
             connection.execute(
@@ -71,10 +70,12 @@ def test_auth_user_trigger_creates_profile() -> None:
     finally:
         engine.dispose()
 
+
 def test_workspace_rpcs_create_owner_and_list_membership() -> None:
     assert DATABASE_URL is not None
     user_id = uuid4()
     engine = create_engine(DATABASE_URL)
+    workspace_id = None
     try:
         with engine.begin() as connection:
             connection.execute(
