@@ -8,7 +8,6 @@ from app.core.auth import AuthenticatedUser, get_current_user
 from app.core.config import Settings, get_settings
 from app.core.supabase import call_supabase_rpc
 
-
 WorkspaceRole = Literal["owner", "admin", "agent", "analyst"]
 
 
