@@ -123,29 +123,39 @@ MILESTONE 1.8 — SERVER-SIDE WORKSPACE AUTHORIZATION (IMPLEMENTED AND CI-VERIFI
 - Verified run #100: PostgreSQL migrations, Ruff, 19 pytest tests, ESLint, TypeScript, and production build passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510392320.
 - Explicit RLS policies and cross-workspace read/write isolation tests remain the next milestone.
 
+MILESTONE 1.9 — TENANT RLS AND CROSS-WORKSPACE ISOLATION (IMPLEMENTED AND CI-VERIFIED ON DEVELOP)
+- Added migration 0004_workspace_rls with least-privilege table grants and explicit RLS policies for public.users, public.workspaces, and public.workspace_members.
+- All three tables use ENABLE ROW LEVEL SECURITY and FORCE ROW LEVEL SECURITY.
+- Users can read/update only their own profile; updateable columns are full_name and avatar_url.
+- Workspace reads require active membership. Workspace updates require owner/admin and are restricted to name, timezone, and locale.
+- Workspace membership rows are visible only to the member or workspace owner/admin. Direct membership insert/update/delete privileges are not granted.
+- Anonymous/public table access is revoked. Workspace creation is only through the authenticated create_workspace RPC; no direct insert/delete grants.
+- Added PostgreSQL 16 integration tests for cross-workspace read/write isolation, owner vs agent permissions, self-profile access, member visibility, and denial of direct membership writes.
+- Verified run #106: Alembic migrations, Ruff, 20 pytest tests, ESLint, TypeScript, and Next production build passed: https://github.com/tarekhossain0043-dot/ecommerce-automation/actions/runs/47510797083.
+- RLS policies currently cover the identity/tenancy tables. Every future tenant-owned table must get an explicit RLS policy and cross-tenant integration test before API exposure.
+
 REMAINING WORK
-1. PostgreSQL RLS policies, least-privilege grants, and cross-workspace read/write isolation tests.
-2. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
-3. Production Inbox, AI Agents, Voice, Orders, Analytics, Settings modules.
-4. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
-5. WhatsApp, Messenger, Instagram, Website Chat integrations.
-6. Inbound and outbound voice integrations.
-7. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
+1. Replace demo dashboard metrics/conversations with authenticated workspace-scoped API data.
+2. Production Inbox, AI Agents, Voice, Orders, Analytics, and Settings modules.
+3. AI orchestration, verified knowledge retrieval, guardrails, lead/order capture, human handoff.
+4. WhatsApp, Messenger, Instagram, Website Chat integrations.
+5. Inbound and outbound voice integrations.
+6. Production order workflows, billing, usage metering, subscriptions, monitoring, rate limits, security hardening, end-to-end tests.
 
 TENANT SECURITY REQUIREMENTS
 - Every tenant-owned row must include workspace_id.
+- Every tenant-owned table must enable and force RLS with explicit least-privilege policies.
 - Never trust a browser-supplied workspace ID or cookie without server-side membership verification.
 - Enforce role permissions server-side for every write and sensitive read.
-- Use PostgreSQL RLS as defense in depth.
-- Test cross-workspace read/write denial.
+- Test cross-workspace read/write denial for every tenant table.
 - Keep service-role and provider credentials server-side.
 
 NEXT EXECUTION ORDER
-1. Add PostgreSQL RLS policies and least-privilege grants.
-2. Add cross-workspace isolation tests for every tenant table.
-3. Connect dashboard to real workspace-scoped APIs.
-4. Implement AI orchestration and production modules.
-5. Integrate messaging and inbound/outbound voice.
+1. Replace dashboard demo metrics/conversations with authenticated workspace-scoped APIs.
+2. Build production Inbox, AI Agents, Voice, Orders, Analytics, Settings modules.
+3. Implement AI orchestration, verified knowledge, guardrails, and human handoff.
+4. Integrate messaging and inbound/outbound voice.
+5. Implement billing, usage metering, monitoring, security hardening, and end-to-end tests.
 6. Open PR from develop to main after all agreed tasks pass validation.
 
 PROJECT SKILL FILES
